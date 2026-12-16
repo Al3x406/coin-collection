@@ -2,68 +2,117 @@
 {% block title %}Import Coin Screenshots{% endblock %}
 {% block content %}
 <style>
-.import-photo{width:104px;height:104px;object-fit:contain;background:#080808;border-radius:12px}
-.import-coin{border-radius:14px}
-.import-coin[data-saved="true"]{opacity:.75}
+.import-coin{border-radius:14px;overflow:hidden}
+.import-coin[data-saved="true"]{opacity:.82}
 .import-field{min-width:0}
 .import-field input[type="date"],#import-batch-date{min-width:0;max-width:100%;width:100%;box-sizing:border-box}
 #import-batch-date::-webkit-date-and-time-value,.import-field input[type="date"]::-webkit-date-and-time-value{text-align:left}
-.import-status{font-size:.875rem}
+.import-header{display:flex;align-items:center;gap:.7rem;width:100%;padding:.85rem 1rem;border:0;background:transparent;color:inherit;text-align:left}
+.import-header:focus-visible{outline:2px solid #0d6efd;outline-offset:-3px}
+.import-thumb:not([src]){display:none}
+.import-thumb{width:44px;height:44px;object-fit:contain;background:#080808;border-radius:7px;flex:none}
+.import-coin[data-expanded="false"] .import-body{display:none}
+.import-coin[data-expanded="true"] .import-header{border-bottom:1px solid rgba(128,128,128,.2)}
+.import-coin[data-expanded="true"] .import-chevron{transform:rotate(180deg)}
+.import-coin[data-expanded="true"] .import-thumb{display:none}
+.import-header-text{min-width:0;flex:1}
+.import-name{font-weight:650;line-height:1.3;overflow-wrap:anywhere}
+.import-meta{font-size:.8rem;line-height:1.4;overflow-wrap:anywhere}
+.import-state{flex-shrink:0;font-size:.7rem;white-space:nowrap}
+.import-chevron{flex:none;font-size:1rem;transition:transform .15s}
+.import-photo-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:330px;margin-inline:auto}
+.import-photo-wrap{text-align:center;min-width:0}
+.import-photo{display:block;width:100%;max-width:136px;aspect-ratio:1;object-fit:contain;background:#080808;border-radius:12px;margin-inline:auto}
+.import-replace{font-size:.8rem;cursor:pointer}
+.import-status{font-size:.85rem}
+.import-advanced>summary{cursor:pointer;list-style:none}
+.import-advanced>summary::-webkit-details-marker{display:none}
+.import-advanced>summary::after{content:'⌄';float:right}
+.import-advanced[open]>summary::after{content:'⌃'}
+.import-reference{display:flex;gap:.5rem;flex-wrap:wrap}
+.import-reference img{width:88px;height:88px;object-fit:contain;border-radius:8px}
+.import-action-bar{position:sticky;bottom:0;z-index:20;background:var(--bs-body-bg,#fff);border-top:1px solid var(--bs-border-color,#ddd);padding:.7rem .25rem calc(.7rem + env(safe-area-inset-bottom,0px));margin-top:.75rem;box-shadow:0 -4px 12px rgba(0,0,0,.06)}
+.import-summary-match{font-size:.85rem;line-height:1.4}
+.import-draft-note{font-size:.8rem}
+@media(max-width:575px){.import-header{padding:.75rem}.import-coin .card-body{padding:.85rem}.import-photo{max-width:120px}.import-thumb{width:38px;height:38px}.import-state{font-size:.65rem}.import-name{font-size:.95rem}.import-coin input,.import-coin select,#import-batch-price,#import-batch-date{font-size:16px}}
 </style>
-<div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
-  <h1 class="mb-0">Import Screenshots</h1>
-  <a class="btn btn-outline-secondary" href="{{ url_for('add_coin') }}">Manual Add</a>
+<div class="d-flex align-items-center justify-content-between gap-2 mb-3">
+  <h1 class="h3 mb-0">Import Screenshots</h1>
+  <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('add_coin') }}">Manual Add</a>
 </div>
 <div class="card mb-3"><div class="card-body">
-  <label for="screenshots" class="form-label fw-semibold">Choose identification screenshots</label>
-  <input id="screenshots" type="file" class="form-control" accept="image/*" multiple>
-  <p class="small text-muted mb-0 mt-2">Photos and text are extracted on your device. Check each match, swap the sides if needed, and enter both dollar amounts. Nothing is saved until you approve.</p>
-  <div class="row g-2 align-items-end mt-2">
-    <div class="col-12 col-sm-7 import-field"><label for="import-batch-date" class="form-label small fw-semibold">Acquired date for this batch (optional)</label><input type="date" id="import-batch-date" class="form-control"></div>
-    <div class="col-12 col-sm-5"><button type="button" id="import-apply-date" class="btn btn-outline-secondary w-100">Apply date to unsaved coins</button></div>
-  </div>
+  <label for="screenshots" class="form-label fw-semibold">Choose coin screenshots</label>
+  <input id="screenshots" type="file" class="form-control" accept="image/*" multiple disabled>
+  <details class="import-advanced mt-3">
+    <summary class="fw-semibold small">Batch defaults</summary>
+    <div class="row g-2 mt-1">
+      <div class="col-6 import-field"><label for="import-batch-date" class="form-label small">Date acquired</label><input type="date" id="import-batch-date" class="form-control"></div>
+      <div class="col-6 import-field"><label for="import-batch-price" class="form-label small">Price paid per coin ($)</label><input type="number" min="0" step="0.01" inputmode="decimal" id="import-batch-price" class="form-control" placeholder="Optional"></div>
+      <div class="col-12"><button type="button" id="import-apply-date" class="btn btn-sm btn-outline-secondary w-100">Apply defaults to unsaved coins</button></div>
+    </div>
+    <p class="small text-muted mb-0 mt-2">Blank defaults leave edited fields unchanged.</p>
+  </details>
   <div id="import-progress" class="small mt-2" role="status" aria-live="polite"></div>
+  <div id="import-draft" class="import-draft-note text-muted mt-1" role="status" aria-live="polite"></div>
 </div></div>
-<div class="d-flex align-items-center justify-content-between gap-2 mb-3">
-  <span id="import-count" class="text-muted small">No screenshots selected</span>
-  <button id="save-ready" type="button" class="btn btn-primary" disabled>Save ready coins</button>
-</div>
 <div id="import-list"></div>
+<div class="import-action-bar d-flex align-items-center justify-content-between gap-2">
+  <span id="import-count" class="text-muted small">No screenshots selected</span>
+  <button id="save-ready" type="button" class="btn btn-primary flex-shrink-0" disabled>Save ready coins</button>
+</div>
 <template id="import-card">
-  <article class="card import-coin mb-3"><div class="card-body">
-    <div class="d-flex align-items-start justify-content-between gap-2 mb-3">
-      <div><h5 class="import-name mb-1">Coin</h5><div class="import-file small text-muted"></div></div>
-      <button type="button" data-action="remove" class="btn btn-sm btn-outline-secondary">Remove</button>
+  <article class="card import-coin mb-2" data-expanded="false">
+    <button type="button" class="import-header" aria-expanded="false">
+      <img class="import-thumb" alt="" data-thumb>
+      <div class="import-header-text">
+        <div class="import-name">Coin</div>
+        <div class="import-meta text-muted"></div>
+      </div>
+      <span class="badge import-state text-bg-secondary">Reading</span>
+      <span class="import-chevron text-muted" aria-hidden="true">⌄</span>
+    </button>
+    <div class="card-body import-body">
+      <div class="import-photo-grid">
+        <div class="import-photo-wrap">
+          <img class="import-photo" data-side="obverse" alt="Obverse">
+          <div class="d-flex align-items-center justify-content-center gap-2 mt-1 small"><span class="text-muted">Front</span><label class="import-replace text-primary mb-0"><span aria-hidden="true">↻</span> Replace<input class="visually-hidden" type="file" accept="image/*" data-replace="obverse" aria-label="Replace front photo"></label></div>
+        </div>
+        <div class="import-photo-wrap">
+          <img class="import-photo" data-side="reverse" alt="Reverse">
+          <div class="d-flex align-items-center justify-content-center gap-2 mt-1 small"><span class="text-muted">Back</span><label class="import-replace text-primary mb-0"><span aria-hidden="true">↻</span> Replace<input class="visually-hidden" type="file" accept="image/*" data-replace="reverse" aria-label="Replace back photo"></label></div>
+        </div>
+      </div>
+      <div class="text-center mt-1"><button type="button" data-action="swap" class="btn btn-sm btn-link py-1 text-decoration-none">⇄ Swap sides</button></div>
+      <div class="import-summary-match text-muted mt-2"></div>
+      <div class="import-status mt-2" role="status" aria-live="polite"></div>
+      <div class="import-duplicates mt-2"></div>
+      <div class="row g-2 mt-1">
+        <div class="col-6 import-field"><label class="form-label small fw-semibold">Estimated value ($)</label><input class="form-control" data-field="estimated" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Required"></div>
+        <div class="col-6 import-field"><label class="form-label small fw-semibold">Price paid ($)</label><input class="form-control" data-field="paid" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Required"></div>
+        <div class="col-12 import-field"><label class="form-label small">Date acquired (optional)</label><input class="form-control" type="date" data-field="acquired"></div>
+      </div>
+      <details class="import-advanced import-edit border-top mt-3 pt-2">
+        <summary class="small fw-semibold">Edit coin details</summary>
+        <div class="row g-2 mt-1">
+          <div class="col-6 col-md-4 import-field"><label class="form-label small">Country / issuer</label><input class="form-control" data-field="country"></div>
+          <div class="col-6 col-md-4 import-field"><label class="form-label small">Denomination</label><input class="form-control" data-field="denomination"></div>
+          <div class="col-6 col-md-2 import-field"><label class="form-label small">Year</label><input class="form-control" type="number" data-field="year"></div>
+          <div class="col-6 col-md-2 import-field"><label class="form-label small">Grade</label><input class="form-control" data-field="condition"></div>
+          <div class="col-12 col-md-8 import-field"><label class="form-label small">Numista number</label><input class="form-control" data-field="typeId" placeholder="N#398"></div>
+          <div class="col-12 col-md-4 d-flex align-items-end"><button type="button" data-action="search" class="btn btn-outline-primary btn-sm w-100">Find catalogue match</button></div>
+        </div>
+        <button type="button" data-action="search-remote" class="btn btn-sm btn-link p-0 mt-2">Search Numista instead of local records</button>
+        <div class="import-results mt-2"></div>
+        <div class="import-details mt-2"></div>
+        <div class="import-reference mt-2"></div>
+        <div class="import-file small text-muted text-truncate mt-2"></div>
+      </details>
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 border-top mt-3 pt-3">
+        <div class="form-check flex-grow-1"><input type="checkbox" class="form-check-input" data-field="approved"><label class="form-check-label small fw-semibold">Confirm photos and coin details</label></div>
+        <div class="d-flex align-items-center gap-1 flex-shrink-0"><button type="button" data-action="remove" class="btn btn-sm btn-link text-danger text-decoration-none">Remove</button><button type="button" data-action="save" class="btn btn-primary btn-sm" disabled>Save coin</button></div>
+      </div>
     </div>
-    <div class="d-flex flex-wrap align-items-center gap-3 mb-3">
-      <div><div class="small text-muted">Obverse / front</div><img class="import-photo" data-side="obverse" alt="Obverse photo"><input type="file" accept="image/*" class="form-control form-control-sm mt-1" data-replace="obverse" aria-label="Replace obverse photo" style="max-width:160px"></div>
-      <div><div class="small text-muted">Reverse / back</div><img class="import-photo" data-side="reverse" alt="Reverse photo"><input type="file" accept="image/*" class="form-control form-control-sm mt-1" data-replace="reverse" aria-label="Replace reverse photo" style="max-width:160px"></div>
-      <button type="button" data-action="swap" class="btn btn-sm btn-outline-secondary">Swap sides</button>
-    </div>
-    <div class="form-check mb-3"><input type="checkbox" class="form-check-input" data-field="photosConfirmed"><label class="form-check-label">Both photos show the correct whole coin and side</label></div>
-    <div class="row g-2">
-      <div class="col-6 col-md-4 import-field"><label class="form-label small">Country / issuer</label><input class="form-control" data-field="country"></div>
-      <div class="col-6 col-md-4 import-field"><label class="form-label small">Denomination</label><input class="form-control" data-field="denomination"></div>
-      <div class="col-6 col-md-2 import-field"><label class="form-label small">Year</label><input class="form-control" type="number" data-field="year"></div>
-      <div class="col-6 col-md-2 import-field"><label class="form-label small">Grade</label><input class="form-control" data-field="condition"></div>
-      <div class="col-12 col-md-8 import-field"><label class="form-label small">Numista number (optional)</label><input class="form-control" data-field="typeId" placeholder="N#398"></div>
-      <div class="col-12 col-md-4 d-flex align-items-end"><button type="button" data-action="search" class="btn btn-outline-primary w-100">Find catalogue match</button></div>
-    </div>
-    <div class="import-status mt-2" role="status" aria-live="polite"></div>
-    <div class="import-results mt-2"></div>
-    <div class="import-details mt-2"></div>
-    <div class="import-duplicates mt-2"></div>
-    <div class="row g-2 mt-2">
-      <div class="col-6 import-field"><label class="form-label small">Estimated value ($)</label><input class="form-control" data-field="estimated" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Required"></div>
-      <div class="col-6 import-field"><label class="form-label small">Price paid ($)</label><input class="form-control" data-field="paid" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Required"></div>
-    </div>
-    <div class="small text-muted mt-2">Enter 0 for a free coin. Price paid is private.</div>
-    <div class="import-field mt-3"><label class="form-label small">Date acquired (optional)</label><input class="form-control" type="date" data-field="acquired"></div>
-    <div class="d-flex align-items-center justify-content-between gap-2 mt-3">
-      <div class="form-check"><input type="checkbox" class="form-check-input" data-field="approved"><label class="form-check-label fw-semibold">Approve this coin</label></div>
-      <button type="button" data-action="save" class="btn btn-primary btn-sm" disabled>Save coin</button>
-    </div>
-  </div></article>
+  </article>
 </template>
-<script defer src="{{ url_for('static', filename='js/screenshot_import.js') }}"></script>
+<script defer src="{{ url_for('static', filename='js/screenshot_import.js') }}?v=compact-1"></script>
 {% endblock %}
