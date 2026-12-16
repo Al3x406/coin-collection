@@ -79,6 +79,8 @@ app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
 # Routes that friends/family should never be able to use.
 OWNER_ONLY_ENDPOINTS = {
     "add_coin",
+    "screenshot_import",
+    "screenshot_import_local",
     "add_mint",
     "edit_coin",
     "update_reference_images",
@@ -1133,6 +1135,53 @@ def prevent_stale_coin_entry_pages(response):
     return response
 
 
+@app.route("/import-screenshots")
+def screenshot_import():
+    return render_template("screenshot_import.html")
+
+
+@app.route("/api/screenshot-import/local")
+def screenshot_import_local():
+    """Find existing records without making a Numista API call."""
+    import unicodedata
+    def normalize(value):
+        value = unicodedata.normalize("NFKD", str(value or "").casefold())
+        value = "".join(c for c in value if not unicodedata.combining(c))
+        return re.sub(r"[^a-z0-9]+", " ", value).strip()
+
+    def words(value):
+        return [word.rstrip("s") for word in normalize(value).split()]
+
+    country = normalize(request.args.get("country"))
+    denom = words(request.args.get("denomination"))
+    year = request.args.get("year", "").strip()
+    type_id = request.args.get("type_id", "").strip()
+    if not re.fullmatch(r"-?\d{1,5}", year) or not (type_id.isdigit() or (country and denom)):
+        return {"matches": []}
+    rows = Coin.query.filter_by(year=int(year)).all()
+    matches = []
+    for coin in rows:
+        same_type = type_id.isdigit() and coin.numista_type_id == int(type_id)
+        issuer = normalize(coin.country)
+        same_country = country and (country == issuer or country in issuer or issuer in country)
+        same_denom = denom and (denom == words(coin.denomination) or denom == words(coin.name)[:len(denom)])
+        if not (same_type or (same_country and same_denom)):
+            continue
+        matches.append({
+            "id": coin.id, "name": coin.name, "country": coin.country,
+            "denomination": coin.denomination, "material": coin.material,
+            "year": coin.year, "mint_id": coin.mint_id, "mint": coin.mint,
+            "mint_mark": coin.mint_mark, "numista_type_id": coin.numista_type_id,
+            "numista_issue_id": coin.numista_issue_id, "variant": coin.variant,
+            "mintage": coin.mintage, "numista_url": coin.numista_url,
+            "obverse_image": coin.obverse_image, "reverse_image": coin.reverse_image,
+            "obverse_copyright": coin.obverse_copyright, "obverse_license": coin.obverse_license,
+            "reverse_copyright": coin.reverse_copyright, "reverse_license": coin.reverse_license,
+            "quantity": coin.quantity or 1, "url": url_for("coin_detail", coin_id=coin.id),
+        })
+    return {"matches": matches[:30]}
+
+
 @app.route("/add", methods=["GET", "POST"])
 def add_coin():
 
@@ -1186,6 +1235,20 @@ def add_coin():
 
 
     if request.method == "POST":
+
+        if request.form.get("screenshot_import") == "1":
+            import math
+            try:
+                amounts = [float(request.form.get(key, "")) for key in ("estimated_value", "purchase_price")]
+                valid_amounts = all(math.isfinite(value) and value >= 0 for value in amounts)
+            except (ValueError, TypeError):
+                valid_amounts = False
+            if not valid_amounts:
+                return {"error": "Both estimated value and price paid are required."}, 400
+            if not re.fullmatch(r"-?\d{1,5}", request.form.get("year", "").strip()):
+                return {"error": "A valid exact year is required."}, 400
+            if not all(request.files.get(key) and request.files[key].filename for key in ("personal_obverse_image", "personal_reverse_image")):
+                return {"error": "Both coin photos are required."}, 400
 
         mint_id = request.form.get("mint_id")
 
@@ -4231,6 +4294,8 @@ def numista_search():
     normalized_query = _numista_normalize(query)
     normalized_country = _numista_normalize(country)
     search_terms = []
+    # Import mode intentionally avoids the expensive broad fallback ladder.
+    quick = request.args.get("quick") == "1"
     if query:
         search_terms.append((query, year, "exact"))
         ascii_query = _numista_normalize(query)
@@ -4242,10 +4307,12 @@ def numista_search():
     if country:
         search_terms.append((country, year, "country_year"))
         search_terms.append((country, "", "country"))
+    if quick:
+        search_terms = [(f"{query} {country}".strip(), year, "exact")]
     # A result from a broader query must still be scored and filtered locally.
     candidates = {}
     for term, search_year, stage in search_terms:
-        for page in range(1, 6):
+        for page in range(1, 2 if quick else 6):
             params = {"q": term, "category": "coin", "lang": "en",
                       "page": page, "count": 20}
             if search_year:
