@@ -55,10 +55,11 @@
     const uid='import-'+cards.length+'-';
     root.querySelectorAll('[data-field]').forEach(input=>{input.id=uid+input.dataset.field;const label=input.parentElement.querySelector('label');if(label)label.htmlFor=input.id;});
     $(root,'.import-file').textContent=file.name;
+    set(c,'acquired',document.getElementById('import-batch-date').value);
     for(const name of ['country','denomination','year','typeId']){
       field(c,name).addEventListener('input',()=>{c.version=(c.version||0)+1;invalidate(c);});
     }
-    for(const name of ['condition','estimated','paid','photosConfirmed','approved'])field(c,name).addEventListener('input',()=>{if(name!=='approved')field(c,'approved').checked=false;refresh();});
+    for(const name of ['condition','estimated','paid','acquired','photosConfirmed','approved'])field(c,name).addEventListener('input',()=>{if(name!=='approved')field(c,'approved').checked=false;refresh();});
     root.querySelectorAll('[data-action]').forEach(btn=>btn.addEventListener('click',async()=>{
       if(c.saved||c.busy||saving)return;
       switch(btn.dataset.action){
@@ -190,7 +191,7 @@
   }
   function buildForm(c){
     const fd=new FormData(),m=c.match;
-    const values={screenshot_import:'1',name:m.name,country:m.country,denomination:m.denomination,material:m.material||'',year:val(c,'year'),condition:val(c,'condition'),estimated_value:val(c,'estimated'),purchase_price:val(c,'paid'),quantity:'1',date_acquired:'',notes:'',mint_id:m.mint_id||'',mint_mark:m.mint_mark||'',numista_type_id:m.numista_type_id||'',numista_issue_id:m.numista_issue_id||'',variant:m.variant||'',mintage:m.mintage??'',numista_url:m.numista_url||'',guided_obverse:'1',guided_reverse:'1'};
+    const values={screenshot_import:'1',name:m.name,country:m.country,denomination:m.denomination,material:m.material||'',year:val(c,'year'),condition:val(c,'condition'),estimated_value:val(c,'estimated'),purchase_price:val(c,'paid'),quantity:'1',date_acquired:val(c,'acquired'),notes:'',mint_id:m.mint_id||'',mint_mark:m.mint_mark||'',numista_type_id:m.numista_type_id||'',numista_issue_id:m.numista_issue_id||'',variant:m.variant||'',mintage:m.mintage??'',numista_url:m.numista_url||'',guided_obverse:'1',guided_reverse:'1'};
     for(const key of ['obverse_image','reverse_image','obverse_copyright','obverse_license','reverse_copyright','reverse_license'])values[key]=m[key]||'';
     for(const [k,v]of Object.entries(values))fd.set(k,String(v));fd.set('personal_obverse_image',c.blobs.obverse,'obverse.jpg');fd.set('personal_reverse_image',c.blobs.reverse,'reverse.jpg');return fd;
   }
@@ -217,6 +218,15 @@
   if(!hasDOM){if(typeof module!=='undefined')module.exports={parseText,moneyValid,yearValid,typeId};return;}
   document.getElementById('screenshots').addEventListener('change',e=>{
     for(const file of e.target.files){if(!file.type.startsWith('image/'))continue;queue.push(makeCard(file));}e.target.value='';processQueue();
+  });
+  document.getElementById('import-apply-date').addEventListener('click',()=>{
+    if(saving)return;
+    const date=document.getElementById('import-batch-date').value;
+    for(const c of cards){
+      if(c.saved||c.removed||c.uncertain)continue;
+      if(val(c,'acquired')!==date){set(c,'acquired',date);field(c,'approved').checked=false;}
+    }
+    refresh();
   });
   saveReady.addEventListener('click',()=>saveBatch(cards.filter(ready)));
   window.addEventListener('beforeunload',e=>{if(cards.some(c=>!c.saved&&!c.removed)){e.preventDefault();e.returnValue='';}});
