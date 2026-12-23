@@ -1503,9 +1503,10 @@ body{background:var(--hs-bg);}
 .hs-desktop-title,.hs-filters,.hs-nav a .hs-short,.hs-message{display:none}
 .hs-nav a .hs-long{display:inline;font:inherit;color:inherit}
 @media(min-width:1001px){
+ body:has(.human-story-page){overflow-x:clip}
  .human-story-page{overflow:clip;--accent:#f3ca72;background:#0d1014;color:#f7f7f8}
  .human-story-page .hs-hero{width:100%;height:min(19vw,390px);min-height:0;background:#080b0e url("{{ url_for('static',filename='human_story_art/Banner_timeline.jpg') }}") center 45%/min(100vw,2050px) auto no-repeat}
- .hs-hero:before,.hs-hero:after,.hs-hero-inner,.hs-nav a>span:not(.hs-short),.era-preview-coins,.era-subtitle,.expand-copy,.era .c1-opening,.era .c1-scene-caption,.era .moment-no,.era .coin-label,.era .coin-about,.era .coin-date,.era .coin-side div.coin-owned,.era .c1-journey-begins,.era .c1-compass,.era .c1-story-continues{display:none}
+ .hs-hero:before,.hs-hero:after,.hs-hero-inner,.hs-nav a>span:not(.hs-short),.era-preview-coins,.era-subtitle,.expand-copy,.era .c1-opening,.era .c1-scene-caption,.era .history-side .moment-no,.era .coin-label,.era .coin-about,.era .coin-date,.era .coin-side div.coin-owned,.era .c1-journey-begins,.era .c1-compass,.era .c1-story-continues{display:none}
  .hs-desktop-title,.human-story-page .hs-nav,.human-story-page .era-summary,.human-story-page .era-expanded{width:min(100%,1800px);margin:0 auto}
  .hs-desktop-title{display:flex;align-items:center;gap:20px;padding:12px 2.5vw;font:15px system-ui}
  .hs-desktop-title h1{margin:0 auto 0 0;font:italic 600 clamp(26px,2.4vw,40px) Georgia,serif}
@@ -1532,7 +1533,7 @@ body{background:var(--hs-bg);}
  .era .timeline{padding:0}
  .era .c1-road-layer{inset:0 28%}
  .era .c1-moment{height:auto;min-height:clamp(200px,14vw,255px);padding:16px 2vw;grid-template-columns:1fr 10% 1fr;gap:0;border-bottom:1px solid #343639}
- .era .c1-moment .c1-exhibit{height:auto;min-height:0;grid-template-columns:clamp(140px,12vw,200px) minmax(0,1fr);gap:1.65vw}
+ .era .c1-moment:is(.even,.odd) .c1-exhibit{height:auto;min-height:0;grid-template-columns:clamp(140px,12vw,200px) minmax(0,1fr);gap:1.65vw}
  .era .c1-moment .c1-exhibit .coin-side{width:100%;min-width:0;max-width:none;grid-area:1/1}
  .era .c1-moment .c1-exhibit .history-side{grid-area:1/2;text-align:left;max-width:none;display:flex;flex-direction:column;align-items:flex-start}
  .era .history-side .dates{order:-1;color:var(--accent);font:600 16px system-ui;margin-bottom:5px}
@@ -2680,7 +2681,8 @@ body{background:var(--hs-bg);}
    // The traveler follows the *rendered vertical position* of the road, not
    // an arc-length percentage (curves have uneven length per vertical pixel).
    const length=s.path.getTotalLength();
-   const targetY=Math.max(0,Math.min(100,(focus-rect.top)/rect.height*100));
+   const inset=Math.min(42,rect.height/2);
+   const targetY=Math.max(inset,Math.min(rect.height-inset,focus-rect.top))/rect.height*100;
    let lo=0,hi=1;
    for(let n=0;n<18;n++){
     const mid=(lo+hi)/2;
