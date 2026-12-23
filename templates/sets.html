@@ -418,6 +418,146 @@ body{
 
 </style>
 
+<style>
+#mobileSets {display:none}
+@media(max-width:700px) and (pointer:coarse){
+ body main.container.py-4{padding:10px 10px 18px!important}
+ .sets-page{display:none}
+ #mobileSets{display:block;--gold:#f3cb74;--edge:1px solid #bc9445;color:#fff;font:15px/1.35 system-ui}
+ #mobileSets [hidden]{display:none!important}
+ #mobileSets a{color:inherit;text-decoration:none}
+ #mobileSets button{background:transparent;border:0;padding:0;color:inherit;font:inherit}
+ #mobileSets header,.set-line,#mobileSets .set-link{display:flex;justify-content:space-between;align-items:center;gap:8px}
+ #mobileSets h1{font:600 28px Georgia,serif;color:var(--gold);margin:0}
+ #mobileSets .new-set{border:var(--edge);color:var(--gold);padding:7px 13px;border-radius:22px;font-weight:600}
+ #setFilters{display:flex;margin:11px 0;border:var(--edge);border-radius:16px;overflow:hidden}
+ #setFilters button{flex:1;font-size:14px;min-height:36px}
+ #setFilters button[aria-pressed=true]{color:#16130d;background:var(--gold);font-weight:700;border-radius:14px}
+ #mobileSets .set-link{width:100%;border:var(--edge);border-radius:9px;min-height:42px;padding:7px 12px;margin-bottom:12px}
+ #mobileSets .set-link svg{color:var(--gold);margin-right:3px}
+ #mobileSets .set-link:after{content:'›';font:22px/1 system-ui;color:var(--gold);margin-left:auto}
+ #mobileSets .set-tile{display:flex;flex-direction:column;justify-content:flex-end;border:var(--edge);border-radius:11px;
+   min-height:clamp(105px,32vw,165px);margin:0 0 7px;padding:32px 11px 9px;
+   background:linear-gradient(transparent 20%,#05050620 43%,#050506eb 92%),var(--art,linear-gradient(135deg,#59432c,#16191c)) center 48%/cover}
+ #mobileSets .set-tile.custom{min-height:74px;padding-top:14px}
+ #mobileSets .set-line{font-weight:650;text-shadow:0 1px 4px #000;overflow-wrap:anywhere}
+ #mobileSets .set-line small{font-size:13px;white-space:nowrap;font-variant-numeric:tabular-nums}
+ #mobileSets .track{height:5px;border-radius:5px;background:#ffffff40;margin-top:7px;overflow:hidden}
+ #mobileSets .track span{display:block;height:100%;background:var(--gold);border-radius:inherit}
+ #mobileSets .extras{display:flex;gap:12px;flex-wrap:wrap;padding:12px 2px;color:var(--gold)}
+ #wantList input{background:#202123;border:1px solid #767779;border-radius:9px;color:white;font-size:16px;width:100%;padding:10px}
+ #wantList input::placeholder{color:#cfced0}
+ #wantList details{border-bottom:1px solid #464545}
+ #wantList summary{padding:14px 0;color:var(--gold);font-weight:650}
+ #wantList summary span{float:right;color:white}
+ #wantList ul{list-style:none;padding:0;margin:0}
+ #wantList li{padding:9px 2px;border-top:1px solid #303032}
+ #wantList p,#filterEmpty{margin:12px 2px;color:#c8c8ca;font-size:14px}
+}
+</style>
+<section id="mobileSets">
+{% set groups=namespace(rows=[]) %}
+{% for s in coin_sets %}
+ {% if s.ww2_slots or s.name.startswith('World War II') %}
+  {% set rank,title,art=1,'World War II','featured_collection_backgrounds/ww2.png' %}
+ {% elif s.name.startswith('World War I') %}
+  {% set rank,title,art=0,'World War I','featured_collection_backgrounds/ww1.png' %}
+ {% elif s.name.startswith('A Coin From Every Year') %}
+  {% set rank,title,art=2,'A Coin From Every Year','gallery_art/timeline_cover.png' %}
+ {% elif s.name.startswith('Around the World') %}
+  {% set rank,title,art=3,'Around the World','gallery_art/world_cover.png' %}
+ {% else %}
+  {% set rank,title,art=4,s.name,none %}
+ {% endif %}
+ {% set _=groups.rows.append(dict(rank=rank,title=title,art=art,s=s,p=set_progress[s.id])) %}
+{% endfor %}
+{% set rows=groups.rows|sort(attribute='rank') %}
+<div id="setIndex">
+ <header><h1>Sets</h1>{% if is_owner %}<a class="new-set" href="{{ url_for('create_set') }}">＋ New set</a>{% endif %}</header>
+ <div id="setFilters" role="group" aria-label="Set progress">
+  {% for key,label in [('all','All'),('active','In progress'),('done','Completed')] %}
+  <button type="button" data-filter="{{ key }}" aria-pressed="{{ 'true' if loop.first else 'false' }}">{{ label }}</button>
+  {% endfor %}
+ </div>
+ <a class="set-link" href="#missing-coins"><svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M1 3l2 2 3-4M1 10l2 2 3-4M1 17l2 2 3-4M9 3h10M9 10h10M9 17h10"/></svg>Missing coins</a>
+ {% for row in rows %}
+ {% set s,p=row.s,row.p %}
+ {% set tracked=s.ww2_slots or s.requirements %}
+ <a class="set-tile {{ 'custom' if not row.art }}" data-status="{{ 'done' if tracked and p.completed==p.total else 'active' if tracked else 'open' }}"
+    href="{{ url_for('ww1_set') if row.rank==0 and s.name.lower()=='world war i · 1914–1918' else url_for('set_detail',set_id=s.id) }}"
+    {% if row.art %}style="--art:url('{{ url_for('static',filename=row.art) }}')"{% endif %}>
+  <div class="set-line">{{ row.title }}<small>{{ p.completed }}{% if tracked %} / {{ p.total }}{% else %} {{ 'coin' if p.total==1 else 'coins' }}{% endif %}</small></div>
+  {% if tracked %}<div class="track"><span style="width:{{ 100*p.completed/p.total if p.total else 0 }}%"></span></div>{% endif %}
+ </a>
+ {% endfor %}
+ <p id="filterEmpty" hidden role="status"></p>
+ <div class="extras"><a href="{{ url_for('human_story') }}">The Human Story ›</a>{% if is_owner %}<a href="{{ url_for('preset_sets') }}">Browse presets ›</a>{% endif %}</div>
+</div>
+<div id="wantList" hidden>
+ <a href="#sets" class="set-link">Back to sets</a>
+ <h1>Missing coins</h1>
+ <p>Unfilled slots by set. One coin may fit several sets.</p>
+ <input type="search" placeholder="Search by set, country or year" aria-label="Search missing coins">
+ <p role="status" id="wantCount"></p>
+ {% for row in rows if row.p.missing %}
+ <details>
+  <summary>{{ row.title }} <span>{{ row.p.missing|length }}</span></summary>
+  <ul>{% for label in row.p.missing %}<li>{{ label }}</li>{% endfor %}</ul>
+ </details>
+ {% endfor %}
+</div>
+</section>
+<script>
+(()=>{
+ const root=document.getElementById('mobileSets');
+ const phone=matchMedia('(max-width:700px) and (pointer:coarse)');
+ const index=root.querySelector('#setIndex'),want=root.querySelector('#wantList');
+ const filters=index.querySelectorAll('[data-filter]'),tiles=index.querySelectorAll('[data-status]');
+ const empty=index.querySelector('#filterEmpty'),search=want.querySelector('input');
+ function apply(key){
+   let count=0;
+   filters.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.filter===key)));
+   tiles.forEach(tile=>{
+     tile.hidden=key!=='all'&&key!==tile.dataset.status;
+     if(!tile.hidden)count++;
+   });
+   empty.hidden=count>0;
+   empty.textContent=key==='done'?'No completed sets yet.':key==='active'?'No sets in progress.':'No sets yet.';
+ }
+ filters.forEach(b=>b.onclick=()=>apply(b.dataset.filter));
+ apply('all');
+ function find(){
+   const terms=search.value.trim().toLowerCase().split(/\s+/);
+   let total=0;
+   want.querySelectorAll('details').forEach(group=>{
+     const title=group.querySelector('summary').firstChild.textContent.toLowerCase();
+     let count=0;
+     group.querySelectorAll('li').forEach(item=>{
+       const text=title+' '+item.textContent.toLowerCase();
+       item.hidden=!terms.every(term=>text.includes(term));
+       if(!item.hidden)count++;
+     });
+     group.hidden=count===0;
+     group.open=count>0&&!!terms[0];
+     group.querySelector('summary span').textContent=count;
+     total+=count;
+   });
+   want.querySelector('#wantCount').textContent=total?total+' missing '+(total===1?'slot':'slots'):terms[0]?'No matches.':'No unfilled slots.';
+ }
+ search.oninput=find;
+ function show(){
+   if(!phone.matches)return;
+   index.hidden=location.hash==='#missing-coins';
+   want.hidden=!index.hidden;
+   if(index.hidden)find();
+   if(index.hidden||location.hash==='#sets')window.scrollTo(0,0);
+ }
+ window.addEventListener('hashchange',show);
+ phone.addEventListener('change',show);
+ show();
+})();
+</script>
+
 <div class="sets-page">
 
     {% set ww1 = namespace(set=none) %}
