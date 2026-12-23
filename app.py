@@ -1336,6 +1336,15 @@ def add_coin():
         except (TypeError, ValueError):
             normalized_mintage = None
 
+        notes = request.form.get("notes", "")
+        measurements = []
+        for key, label, unit in (("weight_g", "Weight", "g"), ("diameter_mm", "Diameter", "mm")):
+            value = request.form.get(key, "").strip()
+            if re.fullmatch(r"(?:[0-9]+(?:[.][0-9]*)?|[.][0-9]+)", value):
+                measurements.append(f"{label}: {value} {unit}")
+        if measurements:
+            notes = "\n".join(filter(None, [notes.rstrip(), " · ".join(measurements)]))
+
         coin = Coin(
 
             name=request.form["name"],
@@ -1386,9 +1395,7 @@ def add_coin():
                 "date_acquired"
             ],
 
-            notes=request.form[
-                "notes"
-            ],
+            notes=notes,
 
 
             # Numista coin information
@@ -1510,6 +1517,9 @@ def add_coin():
             )
 
         db.session.commit()
+
+        if request.form.get("save_action") == "add_another":
+            return redirect(url_for("add_coin", batch=1, acquired=coin.date_acquired or ""))
 
         if request.form.get("save_action") == "add_similar":
             return redirect(
@@ -4214,8 +4224,8 @@ def numista_search():
     query = request.args.get("q", "").strip()
     year = request.args.get("year", "").strip()
     country = request.args.get("country", "").strip()
-    if not query and not country:
-        return {"error": "Enter a denomination or country."}, 400
+    if not query and not country and not re.fullmatch(r"-?[0-9]{1,5}", year):
+        return {"error": "Enter a denomination, year or country."}, 400
 
     match = re.fullmatch(r"N\s*#\s*(\d+)", query, re.IGNORECASE)
     if match:
@@ -4244,6 +4254,8 @@ def numista_search():
     if country:
         search_terms.append((country, year, "country_year"))
         search_terms.append((country, "", "country"))
+    if not query and not country:
+        search_terms.append(("", year, "year"))
     if quick:
         search_terms = [(f"{query} {country}".strip(), year, "exact")]
     # A result from a broader query must still be scored and filtered locally.
@@ -4252,6 +4264,8 @@ def numista_search():
         for page in range(1, 2 if quick else 6):
             params = {"q": term, "category": "coin", "lang": "en",
                       "page": page, "count": 20}
+            if not term:
+                params.pop("q", None)
             if search_year:
                 params["year"] = search_year
             data, error = _numista_get("/types", headers, params)
@@ -7365,3 +7379,4 @@ if __name__ == "__main__":
     with app.app_context():
         db.create_all()
     app.run(debug=False)
+
