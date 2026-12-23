@@ -134,7 +134,58 @@ body .navbar {padding:2px 0}
 .list .caption strong,.list .meta {white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .list .amount {grid-area:auto;white-space:nowrap}
 }
+.collection-summary {display:contents}
+#columnLabels,.catalogue-fields,#yearRail {display:none}
+@media(min-width:992px){
+ body {--paper:#e8eaed;--rule:#c8ccd1}
+ main.container {--fields: minmax(78px,1fr) minmax(0,1.35fr) minmax(0,2.9fr) minmax(0,1.45fr) minmax(0,1.85fr) minmax(64px,.72fr) 88px;--gap:12px}
+ .collection-summary {display:flex;align-items:center;gap:24px;padding:9px 0}
+ .collection-summary .lineup {display:contents!important}
+ .collection-summary h1 {font-size:1.75rem}
+ .collection-summary .solid {order:2;font-size:.88rem;padding:6px 14px}
+ .metrics {padding:0;font-size:.9rem;margin-left:auto}
+ .metrics>* {padding:0 17px}
+ #tools {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 16px;padding-top:4px}
+ #tools #bar {border:none;gap:12px;padding:0}
+ #bar select,#bar button,.lookup button {min-height:32px;font-size:.9rem}
+ .lookup {background:#f7f8fa;border-radius:7px}
+ .lookup input {font-size:.93rem;padding:4px 0}
+ #views {margin-left:10px}
+ #periods,#columnLabels {grid-column:1/-1}
+ #periods {gap:3px}
+ #periods button {margin:4px 0;min-height:27px;font-size:.82rem;padding:0 9px}
+ #columnLabels,#gallery.list .caption {grid-template-columns:var(--fields);column-gap:var(--gap)}
+ #tools.table-mode #columnLabels {display:grid;background:#dce0e5;color:#414751;border-block:1px solid #b9bfc7;
+   padding:6px 10px 6px 66px;font:650 .76rem/1.25 system-ui}
+ #columnLabels span:last-child {text-align:right}
+ .record {scroll-margin-top:var(--tool-height,101px)}
+ #gallery.list {background:#f2f4f6}
+ .list .record {padding:3px 10px 3px 8px;gap:var(--gap);border-color:var(--rule);contain-intrinsic-size:auto 46px}
+ .list .record:hover,.list .record:focus-within {background:#fff}
+ .list .picture {flex-basis:46px;width:46px;border:0;background:none;font-size:11px;overflow:visible}
+ .list .picture img {inset:0;width:100%;height:100%}
+ .list .flip {width:17px;height:17px;bottom:-1px;right:-2px;border:1px solid #c4c8ce}
+ .list .flip svg {width:13px;height:13px}
+ #gallery.list .caption {min-width:0;min-height:46px;align-items:center;line-height:1.25;font-size:.875rem;color:#373c43}
+ .list .caption>div {grid-column:3;grid-row:1;min-width:0}
+ .list .caption strong {font:650 .91rem/1.25 system-ui;color:#17191b}
+ .list .long,.list .catalogue-fields span {display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+ .list .caption:hover .long {text-decoration:underline}
+ .list .caption .meta,.list .caption .spec {display:none}
+ .list .catalogue-fields {display:contents}
+ .list .catalogue-fields span {min-width:0}
+ .list .catalogue-fields span:first-child {font-variant-numeric:tabular-nums}
+ .list .amount {font-weight:650;color:#1b1d20}
+ .list .amount small {font-size:.75rem;font-weight:400}
+ #yearRail.active {display:block;position:fixed;right:0;bottom:0;width:22px;cursor:pointer;z-index:8;touch-action:none}
+ #yearRail:before {content:"";position:absolute;inset:4px 8px;background:#c4c9cf;border-radius:8px}
+ #yearRail.active+#scrub {opacity:1;pointer-events:auto;width:22px}
+ #scrub:after {right:6px;width:10px;background:#535b65}
+ #scrub span {right:25px;opacity:0}
+ #scrub:is(.show,:hover) span {opacity:1}
+}
 </style>
+<div class="collection-summary">
 <div class="lineup d-none d-lg-flex mt-3">
  <h1>Collection</h1>
  {% if is_owner %}<a class="solid" href="{{ url_for('add_coin') }}">+ Add</a>{% endif %}
@@ -145,6 +196,7 @@ body .navbar {padding:2px 0}
  <div><strong>{{ collection_stats.countries }}</strong> issuers</div>
  {% if is_owner %}<a href="{{ url_for('collection_value') }}"><strong>${{ "{:,.2f}".format(collection_stats.estimated_value) }}</strong><span class="visually-hidden">Total value</span></a>
  {% else %}<div><strong>{{ collection_stats.unique_types }}</strong> types</div>{% endif %}
+</div>
 </div>
 {% set filtered = country or year or mint or reference_image or currency_type != 'all' %}
 <form id="catalog" method="get" action="{{ url_for('coins') }}">
@@ -171,6 +223,9 @@ body .navbar {padding:2px 0}
 {% if sort_by=='age' and currency_entries %}
 <div id="periods" role="navigation" aria-label="Browse periods"></div>
 {% endif %}
+{% if currency_entries %}
+<div id="columnLabels"><span>Year</span><span>Country / issuer</span><span>Denomination &amp; name</span><span>Mint</span><span>{{ 'Mintage' if sort_by=='mintage' else 'Composition' }}</span><span>Grade</span><span>Value</span></div>
+{% endif %}
 </div>
 {% if sort_by=='age' and currency_entries %}
 <dialog id="sheet" aria-labelledby="sheetTitle">
@@ -179,7 +234,7 @@ body .navbar {padding:2px 0}
 <div id="eras"></div>
 <p class="small text-secondary mt-3">Counts include copies. Date ranges use the first year.</p>
 </dialog>
-<div id="scrub" aria-hidden="true"><span></span></div>
+<div id="yearRail" aria-hidden="true"></div><div id="scrub" aria-hidden="true"><span></span></div>
 {% endif %}
 <div id="filters" hidden>
              <select form="catalog" id="currencyType" name="type" aria-label="Currency type">
@@ -263,6 +318,16 @@ body .navbar {padding:2px 0}
     {% if item.material or item.condition %}<small>{{ [item.material,item.condition]|select|join(' · ') }}</small>{% endif %}
     {% if is_owner and not item.obverse_image and not item.reverse_image %}<small>+ Add reference image</small>{% endif %}
    {% else %}{{ item.catalog_number or '' }}{% endif %}</span>
+   {% set mint_name = (item.mint or (item.mint_record.name if item.mint_record else '')) if coin else '' %}
+   {% set mint_text = (mint_name ~ (' (' ~ item.mint_mark ~ ')' if item.mint_mark else '')) if coin else '' %}
+   <span class="catalogue-fields">
+    <span>{{ item.date_display if coin else (date if date is not none else 'Undated') }}</span>
+    <span title="{{ item.country or '' }}">{{ item.country or '—' }}</span>
+    <span title="{{ mint_text }}{% if coin and item.mintage %} · Mintage {{ "{:,}".format(item.mintage) }}{% endif %}">{{ mint_text or '—' }}</span>
+    {% if sort_by=='mintage' and coin %}<span>{{ "{:,}".format(item.mintage) if item.mintage else '—' }}</span>{% else %}
+    <span title="{{ item.material or '' if coin else '' }}">{{ (item.material or '—') if coin else 'Banknote' }}</span>{% endif %}
+    <span title="{{ item.condition or '' }}">{{ item.condition or '—' }}</span>
+   </span>
    <span class="amount">{{ '$%.2f'|format(item.estimated_value) if item.estimated_value is not none else '—' }}<small>Qty {{ item.quantity or 1 }}</small></span>
   </a>
  </article>
@@ -283,7 +348,18 @@ body .navbar {padding:2px 0}
  if(get('quickAdd'))menu.before(get('quickAdd'));
  const gallery = get('gallery'), form=get('catalog');
  const [grid,list]=get('views').querySelectorAll('button');
+ const desktop=matchMedia('(min-width:992px)'), toolbar=get('tools');
+ function positionSearch(){
+   if(desktop.matches)toolbar.prepend(form);
+   else toolbar.before(form);
+ }
+ positionSearch();
+ desktop.addEventListener('change',positionSearch);
+ new ResizeObserver(()=>{
+   gallery.style.setProperty('--tool-height',toolbar.offsetHeight+'px');
+ }).observe(toolbar);
  function layout(isList) {
+   toolbar.classList.toggle('table-mode',isList);
    gallery.classList.toggle('list',isList);
    grid.setAttribute('aria-pressed',String(!isList));
    list.setAttribute('aria-pressed',String(isList));
@@ -291,7 +367,7 @@ body .navbar {padding:2px 0}
  }
  try {
    const prior=localStorage.getItem('coinCollectionView');
-   layout(prior ? prior==='table' : matchMedia('(max-width:700px)').matches);
+   layout(prior ? prior==='table' : desktop.matches || matchMedia('(max-width:700px)').matches);
  } catch {layout(true)}
  grid.onclick=()=>layout(false);
  list.onclick=()=>layout(true);
@@ -402,7 +478,8 @@ body .navbar {padding:2px 0}
    get('closeDates').onclick=()=>sheet.close();
    sheet.onclick=e=>{if(e.clientY<sheet.getBoundingClientRect().top && e.target===sheet)sheet.close()};
    let timer,dragging=false,pending=false;
-   const top=()=>tools.offsetHeight+6;
+   const rail=get('yearRail');
+   const top=()=>desktop.matches ? tools.offsetHeight+4 : tools.offsetHeight+6;
    const travel=()=>Math.max(1,innerHeight-top()-58-(document.getElementById("phoneTabs")?.offsetHeight || 0));
    const limit=()=>Math.max(1,document.documentElement.scrollHeight-innerHeight);
    function update(show){
@@ -412,6 +489,10 @@ body .navbar {padding:2px 0}
        active?.button.removeAttribute('aria-current');
        active=bucket;active.button.setAttribute('aria-current','true');
        strip.scrollLeft=active.button.offsetLeft-(strip.clientWidth-active.button.offsetWidth)/2;
+     }
+     if(desktop.matches){
+       rail.classList.toggle('active',gallery.classList.contains('list')&&limit()>1);
+       rail.style.top=top()+'px';
      }
      scrub.firstElementChild.textContent=year;
      scrub.style.top=(top()+travel()*Math.min(1,Math.max(0,scrollY/limit())))+'px';
@@ -425,9 +506,18 @@ body .navbar {padding:2px 0}
      if(!pending){pending=true;requestAnimationFrame(()=>update(true))}
    },{passive:true});
    window.addEventListener('resize',()=>update(false));
-   new ResizeObserver(()=>update(false)).observe(gallery);
+   const resize=new ResizeObserver(()=>update(false));
+   resize.observe(gallery);resize.observe(tools);
    let grip;
+   rail.onpointerdown=e=>{
+     if(e.button!==0)return;
+     dragging=true;grip=24;
+     scrub.setPointerCapture(e.pointerId);
+     scrub.onpointermove(e);
+     update(true);
+   };
    scrub.onpointerdown=e=>{
+     if(e.button!==0)return;
      dragging=true;grip=e.clientY-scrub.getBoundingClientRect().top;
      scrub.setPointerCapture(e.pointerId);clearTimeout(timer);
    };
