@@ -456,11 +456,12 @@ body{
 }
 </style>
 <section id="mobileSets">
-{% set groups=namespace(rows=[]) %}
+{% set groups=namespace(rows=[],war_banner=false) %}
 {% for s in coin_sets %}
- {% if s.ww2_slots or s.name.startswith('World War II') %}
-  {% set rank,title,art=1,'World War II','featured_collection_backgrounds/ww2.png' %}
- {% elif s.name.startswith('World War I') %}
+ {% if s.ww2_slots and not groups.war_banner %}
+  {% set groups.war_banner=true %}
+  {% set rank,title,art=1,'World War II · 1939–1945','featured_collection_backgrounds/ww2.png' %}
+ {% elif s.name.lower()=='world war i · 1914–1918' %}
   {% set rank,title,art=0,'World War I','featured_collection_backgrounds/ww1.png' %}
  {% elif s.name.startswith('A Coin From Every Year') %}
   {% set rank,title,art=2,'A Coin From Every Year','gallery_art/timeline_cover.png' %}
@@ -484,7 +485,7 @@ body{
  {% set s,p=row.s,row.p %}
  {% set tracked=s.ww2_slots or s.requirements %}
  <a class="set-tile {{ 'custom' if not row.art }}" data-status="{{ 'done' if tracked and p.completed==p.total else 'active' if tracked else 'open' }}"
-    href="{{ url_for('ww1_set') if row.rank==0 and s.name.lower()=='world war i · 1914–1918' else url_for('set_detail',set_id=s.id) }}"
+    href="{{ url_for('ww1_set') if row.rank==0 else url_for('set_detail',set_id=s.id) }}"
     {% if row.art %}style="--art:url('{{ url_for('static',filename=row.art) }}')"{% endif %}>
   <div class="set-line">{{ row.title }}<small>{{ p.completed }}{% if tracked %} / {{ p.total }}{% else %} {{ 'coin' if p.total==1 else 'coins' }}{% endif %}</small></div>
   {% if tracked %}<div class="track"><span style="width:{{ 100*p.completed/p.total if p.total else 0 }}%"></span></div>{% endif %}
