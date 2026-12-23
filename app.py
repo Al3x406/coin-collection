@@ -4305,7 +4305,10 @@ def numista_search():
                     candidates[identifier] = record
             if len(types) < 20:
                 break
-        # Stop early only if strong denomination matches have been found.
+        # A specific issuer/year search already returned the requested
+        # denomination. Avoid broader queries that add unrelated results.
+        if country and year and any(c["_exact"] for c in candidates.values()):
+            break
         if sum(bool(c["_exact"]) for c in candidates.values()) >= 10:
             break
 
