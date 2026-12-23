@@ -425,11 +425,83 @@ body{
 }
 </style>
 
+<style>
+.phone-overview {display:none}
+@media (max-width:700px) and (pointer:coarse) {
+    body {background:#0c0b09}
+    body main.container.py-4 {padding:10px 10px 0!important}
+    .home-dashboard {display:flex;flex-direction:column;padding:0 0 18px;--accent:#f0cb7c}
+    .home-hero {display:none}
+    .phone-overview {
+        display:block;overflow:hidden;border-radius:15px;border:1px solid #c1934c;
+        background:linear-gradient(180deg,#0907059c,transparent 34%,#090807f5 61%,#090807 100%),
+            url("{{ url_for('static', filename='gallery_art/home_hero.png') }}") center 45%/cover no-repeat;
+        padding:6px 12px 0;
+    }
+    .phone-overview h1,.section-head h2,.home-favorites .panel-title {
+        color:var(--accent);font:600 clamp(20px,5.6vw,25px)/1.2 Georgia,serif;margin:0;
+    }
+    .phone-overview h1 {font-size:clamp(23px,6.4vw,29px);text-shadow:0 1px 5px black;min-height:clamp(68px,19vw,105px)}
+    .phone-stats {display:grid;grid-template-columns:repeat(4,1fr);text-align:center;margin:0 0 9px}
+    .phone-stats div {display:flex;flex-direction:column-reverse;gap:2px;color:var(--accent);font-size:13px}
+    .phone-stats div+div {border-left:1px solid #be995f}
+    .phone-stats dt,.phone-stats dd {line-height:1.15;margin:0;font-weight:500}
+    .phone-stats dd {color:white;font-size:clamp(16px,4.5vw,21px);font-weight:700}
+    .phone-value {border-top:1px solid #b28a4a;display:flex;align-items:center;gap:7px;min-height:32px;
+        color:white;text-decoration:none;font-size:clamp(12px,3.5vw,15px)}
+    a.phone-value {min-height:40px}
+    .phone-value span {margin-left:auto;color:var(--accent)}
+    .phone-value svg {color:var(--accent);flex:none}
+    .section-head {align-items:center;gap:4px;margin:3px 2px 1px}
+    .section-head p,.goal-progress-top span+span,.home-favorites .gold-button,.favorite-meta {display:none}
+    .section-head .gold-button {background:none;border:none;padding:12px 0;font-size:13px;color:var(--accent)}
+    .goal-grid {gap:5px;grid-template-columns:minmax(0,1fr)}
+    .goal-card {display:flex;align-items:end;position:relative;min-height:clamp(74px,20.5vw,108px);
+        border:1px solid #b88a43;border-radius:10px}
+    .goal-card .goal-art {position:absolute;inset:0;height:auto;border:0;background-position:center 42%}
+    .goal-ww2 .goal-art {background-position:35% center}
+    .goal-body {position:relative;width:100%;display:grid;grid-template-columns:1fr auto;align-items:end;
+        padding:28px 10px 7px;gap:5px 6px;background:linear-gradient(transparent,rgba(4,4,4,.82) 58%,#070706)}
+    .goal-title,.goal-progress-top {margin:0;color:#fff;font:650 clamp(12px,3.3vw,16px)/1.25 system-ui;text-shadow:0 1px 3px black}
+    .goal-progress-top {white-space:nowrap;font-variant-numeric:tabular-nums}
+    .progress-track {grid-column:1/-1;border:0;background:#ffffff38;height:4px}
+    .progress-track span {background:#f5cf76;border-radius:inherit}
+    .lower-grid {display:contents}
+    .map-panel {order:1;margin:14px 0}
+    .lower-grid > .panel:last-child {order:2}
+    .home-favorites {background:none;border:0;box-shadow:none}
+    .home-favorites .panel-header {padding:10px 2px 6px}
+    .favorite-grid {padding:0;gap:10px 6px}
+    .favorite-card {flex-basis:calc((100% - 12px)/3);padding:0;border:0;background:none;text-align:center}
+    .favorite-photo {background:none;margin-bottom:5px}
+    .favorite-photo img {padding:0}
+    .favorite-name {font:600 12px/1.25 system-ui;color:#fff;margin:0;display:-webkit-box;
+        -webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+}
+</style>
+
 <div class="home-dashboard">
 
 {% set ww2 = home_sets.get("ww2") %}
 {% set timeline = home_sets.get("timeline") %}
 {% set world = home_sets.get("world") %}
+
+<section class="phone-overview">
+    <h1>Collection overview</h1>
+    <dl class="phone-stats">
+        {% for label, count in [('Coins',total_coins),('Types',unique_types),('Issuers',countries_count),('Mints',mints_count)] %}
+        <div><dt>{{ label }}</dt><dd>{{ "{:,}".format(count) }}</dd></div>
+        {% endfor %}
+    </dl>
+    {% if is_owner %}
+    <a class="phone-value" href="{{ url_for('collection_value') }}">Collection value <span>${{ "{:,.2f}".format(estimated_value) }} ›</span></a>
+    {% else %}
+    <div class="phone-value">
+        <svg width="14" height="16" viewBox="0 0 16 18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2" y="7" width="12" height="10" rx="2"/><path d="M4 7V5a4 4 0 0 1 8 0v2M8 11v3"/></svg>
+        Collection value <span>Owner only</span>
+    </div>
+    {% endif %}
+</section>
 
 <section class="home-hero">
     <div class="home-hero-content">
@@ -537,7 +609,7 @@ body{
 </section>
 
 <div class="lower-grid">
-    <section class="panel">
+    <section class="panel home-favorites">
         <div class="panel-header">
             <h2 class="panel-title">Favorite Coins</h2>
             <a href="{{ url_for('coins') }}" class="btn btn-sm gold-button">View Collection →</a>
@@ -547,14 +619,16 @@ body{
         {% for coin in favorite_coins %}
         <a href="{{ url_for('coin_detail', coin_id=coin.id) }}" class="favorite-card">
             <div class="favorite-photo">
-                {% if coin.obverse_image %}
-                    <img class="favorite-image" loading="lazy" src="{{ coin.obverse_image }}" alt="{{ coin.name }}">
-                {% elif coin.reverse_image %}
-                    <img class="favorite-image" loading="lazy" src="{{ coin.reverse_image }}" alt="{{ coin.name }}">
-                {% elif coin.personal_obverse_image %}
-                    <img class="favorite-image" loading="lazy" src="{{ url_for('static', filename='uploads/coins/' ~ coin.personal_obverse_image) }}" alt="{{ coin.name }}">
-                {% elif coin.personal_reverse_image %}
-                    <img class="favorite-image" loading="lazy" src="{{ url_for('static', filename='uploads/coins/' ~ coin.personal_reverse_image) }}" alt="{{ coin.name }}">
+                {% set personal = coin.personal_obverse_image or coin.personal_reverse_image %}
+                {% set reference = coin.obverse_image or coin.reverse_image %}
+                {% set photo = url_for('static', filename='uploads/coins/' ~ personal) if personal else '' %}
+                {% if reference or photo %}
+                    <picture>
+                        {% if photo and reference %}
+                        <source media="(max-width:700px) and (pointer:coarse)" srcset="{{ photo }}">
+                        {% endif %}
+                        <img class="favorite-image" loading="lazy" src="{{ reference or photo }}" alt="{{ coin.name }}">
+                    </picture>
                 {% else %}
                     <div class="coin-placeholder">🪙</div>
                 {% endif %}
