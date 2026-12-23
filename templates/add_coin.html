@@ -85,6 +85,43 @@ Add Currency
     name="reverse_license"
     id="reverseLicenseInput">
 
+<section class="personal-photos" aria-labelledby="photoTitle">
+ <div class="entry-row">
+  <h2 id="photoTitle">Your coin photos</h2>
+  <span id="photoCount" role="status">0 of 2</span>
+ </div>
+ <div class="two-fields">
+ {% for side in ['obverse','reverse'] %}
+  {% set inputId = 'personal' ~ side|capitalize ~ 'Image' %}
+  <div class="photo-slot" data-side="{{ side }}">
+   <div class="photo-side">{{ side|capitalize }}</div>
+   <input type="file" id="{{ inputId }}" name="personal_{{ side }}_image" accept="image/*" aria-label="{{ side|capitalize }} photo" hidden>
+   <button type="button" class="photo-frame" aria-label="Take {{ side }} photo">
+    <span class="photo-prompt">{{ camera() }}Take photo</span>
+    <img alt="{{ side|capitalize }} preview" hidden>
+    <span class="edit-tag" hidden>Edit photo</span>
+   </button>
+   <div class="photo-tools">
+    <button type="button" class="retake" aria-label="Retake {{ side }} photo" hidden>Retake</button>
+    <button type="button" class="gallery" aria-label="Choose {{ side }} from gallery">
+     <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="18" rx="3"/><circle cx="8" cy="9" r="2"/><path d="M3 18l6-5 3 3 5-6 5 6"/></svg>Gallery
+    </button>
+   </div>
+  </div>
+ {% endfor %}
+ </div>
+</section>
+<dialog id="photoEditor" aria-labelledby="editHeading">
+ <div class="entry-row"><h2 id="editHeading">Edit photo</h2><button type="button" class="entry-link" id="cancelEdit">Cancel</button></div>
+ <p class="small mb-2">Drag to position the coin. Zoom to crop.</p>
+ <canvas width="1000" height="1000" id="photoCrop" tabindex="0" aria-label="Crop preview. Use arrow keys to position the coin."></canvas>
+ <label class="crop-zoom">Zoom <input type="range" min="1" max="6" step=".01" value="1" id="cropScale"></label>
+ <div class="entry-row">
+  <button type="button" class="btn" id="turnPhoto">↻ Rotate</button>
+  <button type="button" class="entry-link" id="removePhoto">Remove</button>
+  <button type="button" class="btn btn-primary" id="applyEdit">Apply crop</button>
+ </div>
+</dialog>
 <details class="entry-edit" id="identity" {% if prefill_coin %}open{% endif %}>
  <summary>Coin details, year &amp; mint</summary>
      <div class="card mb-4">
@@ -282,7 +319,7 @@ Add Currency
 
 </details>
 <div class="entry-row entry-label">
- <h2>Your coin</h2>
+ <h2>Quantity</h2>
  <div class="entry-quantity">
   <button type="button" aria-label="Decrease quantity" data-step="-1">−</button>
   <input aria-label="Quantity" type="number" name="quantity" value="1" min="1" required inputmode="numeric">
@@ -296,205 +333,6 @@ Add Currency
 <small class="form-text" id="unitHint" hidden>Enter both amounts per coin.</small>
 <label class="entry-row entry-date"><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 2v6M17 2v6M3 11h18"/></svg> Date acquired</span>
  <input type="date" name="date_acquired" class="form-control" value="{{ request.args.get('acquired','') if request.args.get('batch') else '' }}"></label>
-<details><summary>{{ camera() }}Add photos <span id="photoCount"></span></summary>
-     <div class="card mb-4">
-
-        <div class="card-body">
-
-            <div
-                class="
-                    d-flex
-                    justify-content-between
-                    align-items-start
-                    flex-wrap
-                    gap-2
-                    mb-3
-                ">
-
-                <div>
-
-                    <h4 class="card-title mb-1">
-                        Coin Photos
-                    </h4>
-
-                    <p class="text-muted mb-0">
-                        Add photos of your actual coin.
-                        These photos will be saved with your
-                        collection record.
-                    </p>
-
-                </div>
-
-                <span class="badge text-bg-secondary">
-                    Photo ID
-                </span>
-
-            </div>
-
-
-            <div class="row g-3">
-
-
-                <div class="col-md-6">
-
-                    <div
-                        class="
-                            border
-                            rounded
-                            p-3
-                            h-100
-                        ">
-
-                        <label
-                            for="personalObverseImage"
-                            class="form-label fw-semibold">
-
-                            Obverse / Front
-
-                        </label>
-
-                        <input
-                            type="file"
-                            name="personal_obverse_image"
-                            id="personalObverseImage"
-                            class="form-control"
-                            accept="image/*">
-                        <button
-                            type="button"
-                            class="btn btn-outline-warning coin-camera-launch"
-                            data-coin-camera-target="personalObverseImage">
-                            📷 Guided Camera — Obverse
-                        </button>
-
-                        <div
-                            id="obversePreviewArea"
-                            class="
-                                mt-3
-                                text-center
-                                d-none
-                            ">
-
-                            <img
-                                id="obversePreview"
-                                alt="Obverse preview"
-                                class="
-                                    img-fluid
-                                    rounded
-                                    border
-                                "
-                                style="
-                                    max-height: 260px;
-                                    object-fit: contain;
-                                ">
-
-                            <div
-                                id="obverseFileName"
-                                class="
-                                    small
-                                    text-muted
-                                    mt-2
-                                ">
-                            </div>
-
-                        </div>
-
-                    </div>
-
-                </div>
-
-
-                <div class="col-md-6">
-
-                    <div
-                        class="
-                            border
-                            rounded
-                            p-3
-                            h-100
-                        ">
-
-                        <label
-                            for="personalReverseImage"
-                            class="form-label fw-semibold">
-
-                            Reverse / Back
-
-                        </label>
-
-                        <input
-                            type="file"
-                            name="personal_reverse_image"
-                            id="personalReverseImage"
-                            class="form-control"
-                            accept="image/*">
-                        <button
-                            type="button"
-                            class="btn btn-outline-warning coin-camera-launch"
-                            data-coin-camera-target="personalReverseImage">
-                            📷 Guided Camera — Reverse
-                        </button>
-
-                        <div
-                            id="reversePreviewArea"
-                            class="
-                                mt-3
-                                text-center
-                                d-none
-                            ">
-
-                            <img
-                                id="reversePreview"
-                                alt="Reverse preview"
-                                class="
-                                    img-fluid
-                                    rounded
-                                    border
-                                "
-                                style="
-                                    max-height: 260px;
-                                    object-fit: contain;
-                                ">
-
-                            <div
-                                id="reverseFileName"
-                                class="
-                                    small
-                                    text-muted
-                                    mt-2
-                                ">
-                            </div>
-
-                        </div>
-
-                    </div>
-
-                </div>
-
-
-            </div>
-
-
-            <div
-                class="
-                    alert
-                    alert-light
-                    border
-                    mt-3
-                    mb-0
-                    small
-                ">
-
-                For a useful collection record, use a clear,
-                straight-on photo with the whole coin visible.
-                You can add one side or both sides.
-
-            </div>
-
-        </div>
-
-    </div>
-
-</details>
 <details><summary>Grade, measurements &amp; notes</summary>
  <label class="d-block mb-3">Condition / grade<input type="text" name="condition" class="form-control"></label>
  <div class="two-fields">
@@ -512,9 +350,6 @@ Add Currency
  <a href="{{ url_for('coins') }}">Cancel</a>
  <button type="submit" name="save_action" value="add_similar" id="saveAddAnotherSimilar" class="entry-link">Save &amp; add similar</button>
 </div>
-</form>
-
-
 </form>
 
 
@@ -643,7 +478,7 @@ Add Currency
         <video id="coinCameraVideo" class="coin-camera-video" autoplay playsinline muted></video>
         <div class="coin-camera-guide"></div>
         <div class="coin-camera-help">
-            Keep the whole coin just inside the gold circle, leaving a small even gap.
+            <strong id="cameraSide" style="text-transform:capitalize"></strong> · Keep the rim inside the circle.
         </div>
         <div id="coinCameraPreviewBox" class="coin-camera-preview">
             <img id="coinCameraPreviewImage" alt="Cropped coin preview">
@@ -714,145 +549,6 @@ Add Currency
 </style>
 
 <script>
-
-const personalObverseImage =
-    document.getElementById(
-        "personalObverseImage"
-    );
-
-const personalReverseImage =
-    document.getElementById(
-        "personalReverseImage"
-    );
-
-
-function connectPhotoPreview(
-    input,
-    previewAreaId,
-    previewImageId,
-    fileNameId
-) {
-
-    const previewArea =
-        document.getElementById(
-            previewAreaId
-        );
-
-    const previewImage =
-        document.getElementById(
-            previewImageId
-        );
-
-    const fileName =
-        document.getElementById(
-            fileNameId
-        );
-
-
-    input.addEventListener(
-        "change",
-        function() {
-
-            const file =
-                input.files[0];
-
-
-            if (!file) {
-
-                previewImage.removeAttribute(
-                    "src"
-                );
-
-                fileName.textContent =
-                    "";
-
-                previewArea.classList.add(
-                    "d-none"
-                );
-
-                return;
-
-            }
-
-
-            if (
-                !file.type.startsWith(
-                    "image/"
-                )
-            ) {
-
-                input.value =
-                    "";
-
-                previewImage.removeAttribute(
-                    "src"
-                );
-
-                fileName.textContent =
-                    "";
-
-                previewArea.classList.add(
-                    "d-none"
-                );
-
-                alert(
-                    "Please choose an image file."
-                );
-
-                return;
-
-            }
-
-
-            const reader =
-                new FileReader();
-
-
-            reader.addEventListener(
-                "load",
-                function() {
-
-                    previewImage.src =
-                        reader.result;
-
-                    fileName.textContent =
-                        file.name;
-
-                    previewArea.classList.remove(
-                        "d-none"
-                    );
-
-                }
-            );
-
-
-            reader.readAsDataURL(
-                file
-            );
-
-        }
-    );
-
-}
-
-
-connectPhotoPreview(
-    personalObverseImage,
-    "obversePreviewArea",
-    "obversePreview",
-    "obverseFileName"
-);
-
-
-connectPhotoPreview(
-    personalReverseImage,
-    "reversePreviewArea",
-    "reversePreview",
-    "reverseFileName"
-);
-
-
-
 
 const searchButton =
     document.getElementById(
@@ -2663,10 +2359,6 @@ entry.addEventListener("invalid", event => {
     const group = event.target.closest("details");
     if (group) group.open = true;
 }, true);
-entry.addEventListener("change", () => {
-    const count = [...entry.querySelectorAll('input[type=file]')].filter(input=>input.files.length).length;
-    document.getElementById("photoCount").textContent = count ? "("+count+")" : "";
-});
 entry.querySelectorAll(".form-label").forEach(label => {
     const field = label.parentElement.querySelector("input");
     if (!label.htmlFor && field?.id) label.htmlFor = field.id;
@@ -2930,7 +2622,13 @@ loadCoinFromIdentifyPage();
     let targetInput = null;
     let currentCanvas = null;
 
+    let cameraRequest = 0;
     async function openCamera(input) {
+        const request = ++cameraRequest;
+        modal.setAttribute("role","dialog");
+        modal.setAttribute("aria-label","Guided camera");
+        document.getElementById("cameraSide").textContent = input.closest(".photo-slot").dataset.side;
+
         targetInput = input;
         previewBox.classList.remove("show");
 
@@ -2957,13 +2655,18 @@ loadCoinFromIdentifyPage();
                 );
             }
 
-            stream = await navigator.mediaDevices.getUserMedia({
+            const incoming = await navigator.mediaDevices.getUserMedia({
                 video: {
                     facingMode: "environment"
                 },
                 audio: false
             });
 
+            if (request !== cameraRequest) {
+                incoming.getTracks().forEach(track => track.stop());
+                return;
+            }
+            stream = incoming;
             video.srcObject = stream;
 
             try {
@@ -2976,6 +2679,7 @@ loadCoinFromIdentifyPage();
             }
 
         } catch (error) {
+            if (request !== cameraRequest) return;
             closeCamera();
 
             alert(
@@ -2983,7 +2687,7 @@ loadCoinFromIdentifyPage();
                 + (error && error.message
                     ? error.message
                     : String(error))
-                + "\n\nMake sure Camera is allowed for this site and open the HTTPS Tailscale address."
+                + "\n\nAllow camera access for this site or choose Gallery instead."
             );
         }
     }
@@ -2997,6 +2701,7 @@ loadCoinFromIdentifyPage();
     }
 
     function closeCamera() {
+        ++cameraRequest;
         stopStream();
         modal.classList.remove("open");
         modal.style.display = "none";
@@ -3072,55 +2777,138 @@ loadCoinFromIdentifyPage();
     function usePhoto() {
         if (!currentCanvas || !targetInput) return;
 
-        currentCanvas.toBlob(function (blob) {
-            const side = targetInput.name.includes("reverse") ? "reverse" : "obverse";
-            const file = new File(
-                [blob],
-                "coin_" + side + "_" + Date.now() + ".jpg",
-                { type: "image/jpeg" }
-            );
-
-            const transfer = new DataTransfer();
-            transfer.items.add(file);
-            targetInput.files = transfer.files;
-
-            const form = targetInput.closest("form");
-            if (form) {
-                let flagName = side === "reverse"
-                    ? "guided_reverse"
-                    : "guided_obverse";
-
-                let flag = form.querySelector(
-                    'input[name="' + flagName + '"]'
-                );
-
-                if (!flag) {
-                    flag = document.createElement("input");
-                    flag.type = "hidden";
-                    flag.name = flagName;
-                    form.appendChild(flag);
-                }
-
-                flag.value = "1";
-            }
-            targetInput.dispatchEvent(new Event("change", { bubbles: true }));
+        const input = targetInput;
+        const capture = currentCanvas;
+        useButton.disabled = true;
+        capture.toBlob(blob => {
+            useButton.disabled = false;
+            if (capture !== currentCanvas || input !== targetInput) return;
+            if (!blob) return alert("Could not prepare this photo. Please retake it.");
+            attach(input,blob);
             closeCamera();
         }, "image/jpeg", .95);
     }
 
-    document.querySelectorAll("[data-coin-camera-target]").forEach(button => {
-        button.addEventListener("click", function () {
-            const input = document.getElementById(button.dataset.coinCameraTarget);
-            if (!input) return;
-
-            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-                alert("This browser does not support the guided camera. Use Choose File instead.");
-                return;
-            }
-
-            openCamera(input);
-        });
+    const editor = document.getElementById("photoEditor");
+    const crop = document.getElementById("photoCrop");
+    editor.addEventListener("keydown", event => {
+        if (event.key === "Enter" && event.target.tagName !== "BUTTON") event.preventDefault();
     });
+    const scale = document.getElementById("cropScale");
+    const apply = document.getElementById("applyEdit");
+    const slots = [...document.querySelectorAll(".photo-slot")];
+    let activeSlot, dx, dy, turns, drag;
+
+    function refresh(slot) {
+        const input = slot.querySelector("input");
+        const file = input.files[0];
+        const image = slot.querySelector("img");
+        if (image.src) URL.revokeObjectURL(image.src);
+        image.removeAttribute("src");
+        if (file) image.src = URL.createObjectURL(file);
+        image.hidden = !file;
+        slot.querySelector(".photo-prompt").hidden = !!file;
+        slot.querySelector(".edit-tag").hidden = !file;
+        slot.querySelector(".retake").hidden = !file;
+        slot.querySelector(".photo-frame").setAttribute("aria-label",
+            (file ? "Edit " : "Take ") + slot.dataset.side + " photo");
+        const count = slots.filter(s=>s.querySelector("input").files.length).length;
+        document.getElementById("photoCount").textContent = count + " of 2";
+    }
+
+    function attach(input, blob) {
+        const side = input.closest(".photo-slot").dataset.side;
+        const transfer = new DataTransfer();
+        transfer.items.add(new File([blob], "coin_" + side + "_" + Date.now() + ".jpg", {type:"image/jpeg"}));
+        input.files = transfer.files;
+        input.dispatchEvent(new CustomEvent("change", {bubbles:true, detail:{cropped:true}}));
+    }
+
+    function drawCrop() {
+        const image = activeSlot.querySelector("img");
+        const size = crop.width;
+        const ratio = size / Math.min(image.naturalWidth,image.naturalHeight) * Number(scale.value);
+        const width = image.naturalWidth * ratio, height = image.naturalHeight * ratio;
+        const bound = (v, length) => Math.max((size-length)/2, Math.min((length-size)/2, v));
+        dx = bound(dx, turns%2 ? height : width);
+        dy = bound(dy, turns%2 ? width : height);
+        const ctx = crop.getContext("2d");
+        ctx.save();
+        ctx.fillStyle = "#121212";
+        ctx.fillRect(0,0,size,size);
+        ctx.translate(size/2+dx,size/2+dy);
+        ctx.rotate(turns*Math.PI/2);
+        ctx.drawImage(image,-width/2,-height/2,width,height);
+        ctx.restore();
+    }
+    crop.onpointerdown = event => {
+        crop.setPointerCapture(event.pointerId);
+        drag = {id:event.pointerId,x:event.clientX,y:event.clientY};
+    };
+    crop.onlostpointercapture = () => drag = null;
+    crop.onpointermove = event => {
+        if (!drag || event.pointerId !== drag.id) return;
+        const factor = crop.width / crop.getBoundingClientRect().width;
+        dx += (event.clientX-drag.x)*factor;
+        dy += (event.clientY-drag.y)*factor;
+        drag.x=event.clientX;
+        drag.y=event.clientY;
+        drawCrop();
+    };
+    crop.onkeydown = event => {
+        const move = {ArrowUp:[0,-10],ArrowDown:[0,10],ArrowLeft:[-10,0],ArrowRight:[10,0]}[event.key];
+        if (!move) return;
+        event.preventDefault();
+        dx+=move[0];dy+=move[1];drawCrop();
+    };
+    scale.oninput = drawCrop;
+    document.getElementById("turnPhoto").onclick = () => {
+        turns=(turns+1)%4;
+        [dx,dy]=[-dy,dx];
+        drawCrop();
+    };
+    document.getElementById("cancelEdit").onclick = () => editor.close();
+    document.getElementById("removePhoto").onclick = () => {
+        const input = activeSlot.querySelector("input");
+        input.value = "";
+        input.dispatchEvent(new Event("change",{bubbles:true}));
+        editor.close();
+    };
+    apply.onclick = () => {
+        const slot = activeSlot;
+        const file = slot.querySelector("input").files[0];
+        apply.disabled = true;
+        crop.toBlob(blob => {
+            apply.disabled=false;
+            if (!editor.open || slot !== activeSlot || slot.querySelector("input").files[0] !== file) return;
+            if (!blob) return alert("Could not crop this image.");
+            attach(slot.querySelector("input"),blob);
+            editor.close();
+        },"image/jpeg",.95);
+    };
+    for (const slot of slots) {
+        const input = slot.querySelector("input");
+        const image = slot.querySelector("img");
+        input.onchange = event => {
+            // A replacement from the gallery needs normal server processing.
+            input.form.elements["guided_"+slot.dataset.side].value = event.detail?.cropped ? "1" : "0";
+            refresh(slot);
+        };
+        slot.querySelector(".gallery").onclick = () => input.click();
+        slot.querySelector(".retake").onclick = () => openCamera(input);
+        slot.querySelector(".photo-frame").onclick = () => {
+            if (!input.files.length) return openCamera(input);
+            if (!image.naturalWidth) return alert("Preview unavailable. Choose a JPEG or PNG from Gallery.");
+            activeSlot = slot;
+            dx=dy=turns=0;
+            scale.value=1;
+            document.getElementById("editHeading").textContent = "Edit " + slot.dataset.side;
+            editor.showModal();
+            drawCrop();
+        };
+        refresh(slot);
+    }
+    window.addEventListener("pagehide", closeCamera);
 
     shutter.addEventListener("click", captureCoin);
     closeButton.addEventListener("click", closeCamera);
