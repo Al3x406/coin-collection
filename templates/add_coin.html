@@ -6,125 +6,29 @@ Add Currency
 
 {% block content %}
 
-<h1>Add Currency</h1>
-<nav class="nav nav-pills mb-4" aria-label="Choose currency type">
-    <a class="nav-link active" aria-current="page" href="{{ url_for('add_coin') }}">Add Coin</a>
-    <a class="nav-link" href="{{ url_for('screenshot_import') }}">Import Screenshots</a>
-    <a class="nav-link" href="{{ url_for('banknotes.add_note') }}">Add Banknote</a>
-</nav>
-
-<div class="card mb-4 border-info">
-    <div class="card-body d-flex justify-content-between align-items-center flex-wrap gap-3">
-        <div>
-            <h5 class="card-title mb-1">Not sure what coin this is?</h5>
-            <p class="text-muted mb-0">
-                Use the Identify Coin page to narrow down possible Numista matches,
-                then bring the selected coin back here automatically.
-            </p>
-        </div>
-
-        <a
-            href="{{ url_for('identify_coin') }}"
-            class="btn btn-outline-primary">
-            Identify Coin
-        </a>
-    </div>
+{% include "_currency_header.html" %}
+{% macro camera() %}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7h5l2-3h6l2 3h5v13H2z"/><circle cx="12" cy="13" r="4"/></svg>{% endmacro %}
+{% if request.args.get('batch') %}<div class="alert" role="status">Coin saved. Ready for the next one.</div>{% endif %}
+<div class="search-line" role="search">
+ <input type="search" class="form-control" id="numistaSearchName" placeholder="Name, year, country or N#" aria-label="Search Numista by name, year, country or N#" enterkeyhint="search">
+ <button type="button" class="entry-link" id="numistaSearchButton" aria-label="Search Numista"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 7 7"/></svg></button>
 </div>
-
-
-<!-- ====================================================== -->
-<!-- NUMISTA SEARCH -->
-<!-- ====================================================== -->
-
-<div class="card mb-4">
-
-    <div class="card-body">
-
-        <h4 class="card-title">
-            Search Numista
-        </h4>
-
-        <p class="text-muted">
-            Search the Numista catalogue and use a result
-            to prefill the form below.
-        </p>
-
-
-        <div class="row">
-
-            <div class="col-md-6 mb-3">
-
-                <label class="form-label">
-                    Coin Name
-                </label>
-
-                <input
-                    type="text"
-                    id="numistaSearchName"
-                    class="form-control"
-                    placeholder="Example: Morgan Dollar">
-
-            </div>
-
-
-            <div class="col-md-3 mb-3">
-
-                <label class="form-label">
-                    Year
-                </label>
-
-                <input
-                    type="number"
-                    id="numistaSearchYear"
-                    class="form-control"
-                    placeholder="1921">
-
-            </div>
-
-
-            <div class="col-md-3 mb-3">
-                <label class="form-label" for="numistaSearchCountry">Country</label>
-                <input type="text" id="numistaSearchCountry" class="form-control"
-                       placeholder="e.g. Morocco" list="numistaCountrySuggestions">
-                <datalist id="numistaCountrySuggestions"></datalist>
-            </div>
-
-            <div class="col-md-3 mb-3 d-flex align-items-end">
-
-                <button
-                    type="button"
-                    id="numistaSearchButton"
-                    class="btn btn-primary w-100">
-
-                    Search Numista
-
-                </button>
-
-            </div>
-
-        </div>
-
-
-        <div
-            id="numistaStatus"
-            class="mb-3">
-        </div>
-
-
-        <div
-            id="numistaResults">
-        </div>
-
-    </div>
-
+<div class="entry-row entry-tools">
+ <a href="{{ url_for('identify_coin') }}">{{camera()}}Identify by photo</a>
+ <button class="entry-link" id="manualEntry" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21l5-1L22 6l-4-4L4 16zM15 5l4 4"/></svg>Enter manually</button>
 </div>
-
-
-<!-- ====================================================== -->
-<!-- ADD COIN FORM -->
-<!-- ====================================================== -->
-
-<form method="POST" enctype="multipart/form-data">
+<details class="entry-edit" id="refine">
+ <summary>Refine search</summary>
+ <div class="two-fields">
+  <label>Year<input class="form-control" id="numistaSearchYear" type="number" placeholder="1899"></label>
+  <label>Country<input class="form-control" id="numistaSearchCountry" list="numistaCountrySuggestions" placeholder="United Kingdom"></label>
+  <datalist id="numistaCountrySuggestions"></datalist>
+ </div>
+</details>
+<div id="numistaStatus" role="status"></div>
+<div id="numistaResults"></div>
+<dialog id="referenceZoom" aria-label="Enlarged catalogue photo"><img alt=""><button class="btn" type="button">Close</button></dialog>
+<form id="coinEntry" method="POST" enctype="multipart/form-data">
 <input type="hidden" name="guided_obverse" id="guidedObverseFlag" value="0">
 <input type="hidden" name="guided_reverse" id="guidedReverseFlag" value="0">
 <input
@@ -180,11 +84,220 @@ Add Currency
     type="hidden"
     name="reverse_license"
     id="reverseLicenseInput">
+
+<details class="entry-edit" id="identity" {% if prefill_coin %}open{% endif %}>
+ <summary>Coin details, year &amp; mint</summary>
+     <div class="card mb-4">
+
+        <div class="card-body">
+
+            <h4 class="card-title">
+                Coin Information
+            </h4>
+
+
+            <div class="row">
+
+
+                <div class="col-md-6 mb-3">
+
+                    <label class="form-label">
+                        Coin Name
+                    </label>
+
+                    <input
+                        type="text"
+                        name="name"
+                        id="coinName"
+                        class="form-control"
+                        required>
+
+                </div>
+
+
+                <div class="col-md-3 mb-3">
+
+                    <label class="form-label">
+                        Country / Issuer
+                    </label>
+
+                    <input
+                        type="text"
+                        name="country"
+                        id="coinCountry"
+                        class="form-control">
+
+                </div>
+
+
+                <div class="col-md-3 mb-3">
+                    <label class="form-label">Exact Year</label>
+                    <input type="number" name="year" id="coinYear" class="form-control" placeholder="1917">
+                    <div class="form-text">Use this when the exact year is known.</div>
+                </div>
+
+                <div class="col-md-3 mb-3">
+                    <label class="form-label">Date Range</label>
+                    <div class="input-group">
+                        <input type="number" name="date_start_year" class="form-control" placeholder="161" aria-label="Start year">
+                        <span class="input-group-text">to</span>
+                        <input type="number" name="date_end_year" class="form-control" placeholder="180" aria-label="End year">
+                    </div>
+                    <div class="form-text">Use negative years for BC (example: -350 to -300).</div>
+                    <div class="form-check mt-2">
+                        <input class="form-check-input" type="checkbox" name="date_is_approx" value="1" id="dateIsApprox">
+                        <label class="form-check-label" for="dateIsApprox">Approximate (c.)</label>
+                    </div>
+                </div>
+
+
+            </div>
+
+
+            <div class="row">
+
+
+                <div class="col-md-4 mb-3">
+
+                    <label class="form-label">
+                        Denomination
+                    </label>
+
+                    <input
+                        type="text"
+                        name="denomination"
+                        id="coinDenomination"
+                        class="form-control">
+
+                </div>
+
+
+                <div class="col-md-4 mb-3">
+
+                    <label class="form-label">
+                        Material
+                    </label>
+
+                    <input
+                        type="text"
+                        name="material"
+                        id="coinMaterial"
+                        class="form-control">
+
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+
     <!-- ================================================== -->
-    <!-- PHOTO-ASSISTED IDENTIFICATION -->
+    <!-- MINT -->
     <!-- ================================================== -->
 
     <div class="card mb-4">
+
+        <div class="card-body">
+
+            <h4 class="card-title">
+                Mint
+            </h4>
+
+
+            <div class="row">
+
+
+                <div class="col-md-8 mb-3">
+
+                    <label class="form-label">
+                        Mint
+                    </label>
+
+                    <div class="mint-picker" id="mintPicker">
+                        <input
+                            type="text"
+                            id="mintSearchInput"
+                            class="form-control"
+                            autocomplete="off"
+                            placeholder="Type a mint, city, state, or country..."
+                            aria-label="Search for a mint">
+
+                        <div
+                            id="mintSearchResults"
+                            class="mint-search-results d-none"
+                            role="listbox">
+                        </div>
+
+                        <div
+                            id="mintSelectedDisplay"
+                            class="mint-selected-display mt-2">
+                        </div>
+
+                        <select
+                            name="mint_id"
+                            id="mintSelect"
+                            class="d-none"
+                            aria-hidden="true">
+
+                            <option value="">Unknown / Not Listed</option>
+
+                            {% for mint in mints %}
+                            <option
+                                value="{{ mint.id }}"
+                                data-name="{{ mint.name }}"
+                                data-city="{{ mint.city or '' }}"
+                                data-state="{{ mint.state or '' }}"
+                                data-country="{{ mint.country or '' }}">
+
+                                {{ mint.name }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                </div>
+
+
+                <div class="col-md-4 mb-3">
+
+                    <label class="form-label">
+                        Mint Mark
+                    </label>
+
+                    <input
+    type="text"
+    name="mint_mark"
+    id="mintMarkInput"
+    class="form-control">
+
+                </div>
+
+
+            </div>
+
+        </div>
+
+    </div>
+
+</details>
+<div class="entry-row entry-label">
+ <h2>Your coin</h2>
+ <div class="entry-quantity">
+  <button type="button" aria-label="Decrease quantity" data-step="-1">−</button>
+  <input aria-label="Quantity" type="number" name="quantity" value="1" min="1" required inputmode="numeric">
+  <button type="button" aria-label="Increase quantity" data-step="1">+</button>
+ </div>
+</div>
+<div class="two-fields">
+ <label>Price paid<input class="form-control" type="number" inputmode="decimal" min="0" step="0.01" name="purchase_price" id="purchasePrice" placeholder="$" required></label>
+ <label>Estimated value<input class="form-control" type="number" inputmode="decimal" min="0" step="0.01" name="estimated_value" id="estimatedValue" placeholder="$" required></label>
+</div>
+<small class="form-text" id="unitHint" hidden>Enter both amounts per coin.</small>
+<label class="entry-row entry-date"><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 2v6M17 2v6M3 11h18"/></svg> Date acquired</span>
+ <input type="date" name="date_acquired" class="form-control" value="{{ request.args.get('acquired','') if request.args.get('batch') else '' }}"></label>
+<details><summary>{{ camera() }}Add photos <span id="photoCount"></span></summary>
+     <div class="card mb-4">
 
         <div class="card-body">
 
@@ -381,338 +494,25 @@ Add Currency
 
     </div>
 
-
-    <div class="card mb-4">
-
-        <div class="card-body">
-
-            <h4 class="card-title">
-                Coin Information
-            </h4>
-
-
-            <div class="row">
-
-
-                <div class="col-md-6 mb-3">
-
-                    <label class="form-label">
-                        Coin Name
-                    </label>
-
-                    <input
-                        type="text"
-                        name="name"
-                        id="coinName"
-                        class="form-control"
-                        required>
-
-                </div>
-
-
-                <div class="col-md-3 mb-3">
-
-                    <label class="form-label">
-                        Country / Issuer
-                    </label>
-
-                    <input
-                        type="text"
-                        name="country"
-                        id="coinCountry"
-                        class="form-control">
-
-                </div>
-
-
-                <div class="col-md-3 mb-3">
-                    <label class="form-label">Exact Year</label>
-                    <input type="number" name="year" id="coinYear" class="form-control" placeholder="1917">
-                    <div class="form-text">Use this when the exact year is known.</div>
-                </div>
-
-                <div class="col-md-3 mb-3">
-                    <label class="form-label">Date Range</label>
-                    <div class="input-group">
-                        <input type="number" name="date_start_year" class="form-control" placeholder="161" aria-label="Start year">
-                        <span class="input-group-text">to</span>
-                        <input type="number" name="date_end_year" class="form-control" placeholder="180" aria-label="End year">
-                    </div>
-                    <div class="form-text">Use negative years for BC (example: -350 to -300).</div>
-                    <div class="form-check mt-2">
-                        <input class="form-check-input" type="checkbox" name="date_is_approx" value="1" id="dateIsApprox">
-                        <label class="form-check-label" for="dateIsApprox">Approximate (c.)</label>
-                    </div>
-                </div>
-
-
-            </div>
-
-
-            <div class="row">
-
-
-                <div class="col-md-4 mb-3">
-
-                    <label class="form-label">
-                        Denomination
-                    </label>
-
-                    <input
-                        type="text"
-                        name="denomination"
-                        id="coinDenomination"
-                        class="form-control">
-
-                </div>
-
-
-                <div class="col-md-4 mb-3">
-
-                    <label class="form-label">
-                        Material
-                    </label>
-
-                    <input
-                        type="text"
-                        name="material"
-                        id="coinMaterial"
-                        class="form-control">
-
-                </div>
-                <div class="mb-3">
-
-    <label
-        for="estimatedValue"
-        class="form-label">
-        Estimated Value ($)
-    </label>
-
-    <input
-        type="number"
-        step="0.01"
-        min="0"
-        name="estimated_value"
-        id="estimatedValue"
-        class="form-control">
-
+</details>
+<details><summary>Grade, measurements &amp; notes</summary>
+ <label class="d-block mb-3">Condition / grade<input type="text" name="condition" class="form-control"></label>
+ <div class="two-fields">
+  <label>Weight (g)<input class="form-control" type="number" min="0" step="any" inputmode="decimal" name="weight_g"></label>
+  <label>Diameter (mm)<input class="form-control" type="number" min="0" step="any" inputmode="decimal" name="diameter_mm"></label>
+ </div>
+ <p class="form-text">Measurements are saved in your notes.</p>
+ <label class="d-block">Notes<textarea name="notes" class="form-control" rows="3"></textarea></label>
+</details>
+<div class="entry-actions">
+ <button type="submit" class="btn btn-primary">Save coin</button>
+ <button type="submit" name="save_action" value="add_another" class="btn">Save &amp; add another</button>
 </div>
-
-                <div class="col-md-4 mb-3">
-
-                    <label class="form-label">
-                        Condition
-                    </label>
-
-                    <input
-                        type="text"
-                        name="condition"
-                        class="form-control">
-
-                </div>
-
-
-            </div>
-
-        </div>
-
-    </div>
-
-
-    <!-- ================================================== -->
-    <!-- MINT -->
-    <!-- ================================================== -->
-
-    <div class="card mb-4">
-
-        <div class="card-body">
-
-            <h4 class="card-title">
-                Mint
-            </h4>
-
-
-            <div class="row">
-
-
-                <div class="col-md-8 mb-3">
-
-                    <label class="form-label">
-                        Mint
-                    </label>
-
-                    <div class="mint-picker" id="mintPicker">
-                        <input
-                            type="text"
-                            id="mintSearchInput"
-                            class="form-control"
-                            autocomplete="off"
-                            placeholder="Type a mint, city, state, or country..."
-                            aria-label="Search for a mint">
-
-                        <div
-                            id="mintSearchResults"
-                            class="mint-search-results d-none"
-                            role="listbox">
-                        </div>
-
-                        <div
-                            id="mintSelectedDisplay"
-                            class="mint-selected-display mt-2">
-                        </div>
-
-                        <select
-                            name="mint_id"
-                            id="mintSelect"
-                            class="d-none"
-                            aria-hidden="true">
-
-                            <option value="">Unknown / Not Listed</option>
-
-                            {% for mint in mints %}
-                            <option
-                                value="{{ mint.id }}"
-                                data-name="{{ mint.name }}"
-                                data-city="{{ mint.city or '' }}"
-                                data-state="{{ mint.state or '' }}"
-                                data-country="{{ mint.country or '' }}">
-
-                                {{ mint.name }}
-                            </option>
-                            {% endfor %}
-                        </select>
-                    </div>
-
-                </div>
-
-
-                <div class="col-md-4 mb-3">
-
-                    <label class="form-label">
-                        Mint Mark
-                    </label>
-
-                    <input
-    type="text"
-    name="mint_mark"
-    id="mintMarkInput"
-    class="form-control">
-
-                </div>
-
-
-            </div>
-
-        </div>
-
-    </div>
-
-
-    <!-- ================================================== -->
-    <!-- COLLECTION INFORMATION -->
-    <!-- ================================================== -->
-
-    <div class="card mb-4">
-
-        <div class="card-body">
-
-            <h4 class="card-title">
-                Collection Information
-            </h4>
-
-
-            <div class="row">
-
-
-                <div class="col-md-4 mb-3">
-
-                    <label class="form-label">
-                        Quantity
-                    </label>
-
-                    <input
-                        type="number"
-                        name="quantity"
-                        class="form-control"
-                        value="1"
-                        min="1">
-
-                </div>
-
-
-                <div class="col-md-4 mb-3">
-
-                    <label class="form-label">
-                        Date Acquired
-                    </label>
-
-                    <input
-                        type="date"
-                        name="date_acquired"
-                        class="form-control">
-
-                </div>
-
-                <div class="col-md-4 mb-3">
-
-                    <label for="purchasePrice" class="form-label">
-                        Price Paid ($)
-                    </label>
-
-                    <input
-                        type="number"
-                        step="0.01"
-                        min="0"
-                        name="purchase_price"
-                        id="purchasePrice"
-                        class="form-control"
-                        placeholder="0.00">
-
-                    <div class="form-text">
-                        🔒 Private — stored for your records only and not shown on the public/visitor website.
-                    </div>
-
-                </div>
-
-
-            </div>
-
-
-            <div class="mb-3">
-
-                <label class="form-label">
-                    Notes
-                </label>
-
-                <textarea
-                    name="notes"
-                    class="form-control"
-                    rows="4">
-                </textarea>
-
-            </div>
-
-        </div>
-
-    </div>
-
-
-    <button
-        type="submit"
-        class="btn btn-success">
-
-        Add Coin
-
-    </button>
-
-
-    <a
-        href="{{ url_for('coins') }}"
-        class="btn btn-outline-secondary">
-
-        Cancel
-
-    </a>
+<div class="entry-row entry-tools">
+ <a href="{{ url_for('coins') }}">Cancel</a>
+ <button type="submit" name="save_action" value="add_similar" id="saveAddAnotherSimilar" class="entry-link">Save &amp; add similar</button>
+</div>
+</form>
 
 
 </form>
@@ -1217,23 +1017,23 @@ function escapeHtml(value) {
 
 async function searchNumista() {
 
-    const name =
-        searchName.value.trim();
-
-    const year =
-        searchYear.value.trim();
+    const raw = searchName.value.trim();
     const country = document.getElementById("numistaSearchCountry").value.trim();
-
-
-    if (!name) {
-
-        statusBox.innerHTML =
-            '<div class="alert alert-warning">'
-            + 'Enter a coin name first.'
-            + '</div>';
-
+    const isId = /^N\s*#\s*\d+$/i.test(raw);
+    const embedded = !isId && raw.match(/(?:^|\s)((?:1\d{3}|20\d{2}))(?=\s|$)/);
+    const year = searchYear.value.trim() || embedded?.[1] || "";
+    const name = embedded ? raw.replace(embedded[0]," ").trim() : raw;
+    if (!name && !country && !year) {
+        statusBox.textContent = "Enter a coin, country, year or Numista N#.";
         return;
-
+    }
+    const token = ++revision;
+    queryYear = year;
+    if (numistaTypeId.value) {
+        clearReference();
+        coinName.value = coinCountry.value = coinYear.value = coinMaterial.value = coinDenomination.value = "";
+        mintSelect.value = mintMarkInput.value = document.getElementById("mintSearchInput").value = "";
+        mintSelect.dispatchEvent(new Event("change",{bubbles:true}));
     }
 
 
@@ -1286,6 +1086,7 @@ async function searchNumista() {
 
         const data =
             await response.json();
+        if (token !== revision) return;
 
 
         if (!response.ok) {
@@ -1314,6 +1115,7 @@ async function searchNumista() {
 
     catch (error) {
 
+        if (token !== revision) return;
         statusBox.innerHTML =
             '<div class="alert alert-danger">'
             + escapeHtml(
@@ -1427,11 +1229,7 @@ function showSearchResults(
 
                         <div class="small text-muted">
 
-                            Numista Type ID:
-                            ${escapeHtml(
-                                coin.id
-                            )}
-
+                            N#${escapeHtml(coin.id)}
                         </div>
 
                     </div>
@@ -1442,7 +1240,7 @@ function showSearchResults(
                         class="btn btn-outline-primary"
                         data-type-id="${coin.id}">
 
-                        Use This Coin
+                        Use coin
 
                     </button>
 
@@ -1487,7 +1285,7 @@ let matchesPanel = null;
 function renderExistingMatches() {
     if (!matchesPanel) return;
     if (!existingTypeMatches.length) {
-        matchesPanel.innerHTML = '<div class="alert alert-info">You have no recorded coins of this Numista type yet. Continue as a new coin below.</div>';
+        matchesPanel.replaceChildren();
         return;
     }
     const year = Number(coinYear.value);
@@ -1499,7 +1297,7 @@ function renderExistingMatches() {
         const sameMint = mintId
             ? String(c.mint_id || '') === mintId
             : !c.mint_id && (c.mint_mark || '').trim().toLowerCase() === mintMark;
-        const exact = sameYear && sameMint;
+        const exact = sameYear && sameMint && (mintId || mintMark) && (c.mint_mark || "").trim().toLowerCase() === mintMark;
         return '<div class="border rounded p-3 mb-2">' +
             '<div><strong>' + escapeHtml(c.year ?? 'Unknown year') + '</strong> · ' +
             escapeHtml(c.mint || c.mint_mark || 'Mint not recorded') +
@@ -1560,6 +1358,7 @@ async function loadExistingTypeMatches(typeId) {
         existingTypeMatches = data.matches || [];
         renderExistingMatches();
     } catch (error) {
+        if (existingTypeId !== Number(typeId)) return;
         matchesPanel.innerHTML = '<div class="alert alert-warning">Could not check existing coins. Please verify duplicates before saving.</div>';
     }
 }
@@ -1574,6 +1373,7 @@ document.querySelector('[name="mint_mark"]')?.addEventListener('change', renderE
 async function loadNumistaType(
     typeId
 ) {
+    const token = ++revision;
 
     statusBox.innerHTML =
         '<div class="alert alert-info">'
@@ -1635,6 +1435,12 @@ async function loadNumistaType(
             : [];
 
 
+        if (token !== revision) return;
+        clearReference();
+        selectedType = coin;
+        document.getElementById("refine").open = false;
+        identity.open = !queryYear && !searchYear.value;
+
         applyNumistaCoin(
             coin
         );
@@ -1645,6 +1451,7 @@ async function loadNumistaType(
         );
 
         await loadExistingTypeMatches(typeId);
+        if (token !== revision) return;
 
 
         const searchResultCards =
@@ -1662,16 +1469,13 @@ async function loadNumistaType(
         }
 
 
-        statusBox.innerHTML =
-            '<div class="alert alert-success">'
-            + 'Numista information loaded. '
-            + 'Review the form before saving.'
-            + '</div>';
+        statusBox.replaceChildren();
 
     }
 
     catch (error) {
 
+        if (token !== revision) return;
         statusBox.innerHTML =
             '<div class="alert alert-danger">'
             + escapeHtml(
@@ -1710,49 +1514,13 @@ function applyNumistaCoin(
         "";
 
 
-    if (coin.title) {
-
-        coinName.value =
-            coin.title;
-
-    }
-
-
-    if (coin.issuer) {
-
-        coinCountry.value =
-            coin.issuer;
-
-    }
-
-
-    if (coin.denomination) {
-
-        coinDenomination.value =
-            coin.denomination;
-
-    }
-
-
-    if (coin.composition) {
-
-        coinMaterial.value =
-            coin.composition;
-
-    }
-
-
-    const searchedYear =
-        searchYear.value.trim();
-
-
-    if (searchedYear) {
-
-        coinYear.value =
-            searchedYear;
-
-    }
-
+    coinName.value = coin.title || "";
+    coinCountry.value = coin.issuer || "";
+    coinDenomination.value = coin.denomination || "";
+    coinMaterial.value = coin.composition || "";
+    coinYear.value = queryYear || searchYear.value.trim();
+    mintMarkInput.value = "";
+    document.getElementById("mintSearchInput").value = "";
 
     obverseImageInput.value =
         coin.obverse_image
@@ -1845,100 +1613,6 @@ function showSelectedCoin(
     box.className =
         "card mt-3 border-primary";
 
-
-    // ========================================================
-    // COIN IMAGES
-    // ========================================================
-
-    let images = "";
-
-
-    if (
-        coin.obverse_thumbnail
-        ||
-        coin.reverse_thumbnail
-    ) {
-
-        images += `
-            <div class="
-                d-flex
-                gap-3
-                flex-wrap
-                mt-3
-            ">
-        `;
-
-
-        if (
-            coin.obverse_thumbnail
-        ) {
-
-            images += `
-
-                <div>
-
-                    <div class="
-                        small
-                        text-muted
-                        mb-1
-                    ">
-                        Obverse
-                    </div>
-
-                    <img
-                        src="${escapeHtml(
-                            coin.obverse_thumbnail
-                        )}"
-                        alt="Numista obverse"
-                        style="
-                            max-width: 180px;
-                            max-height: 180px;
-                            object-fit: contain;
-                        ">
-
-                </div>
-            `;
-
-        }
-
-
-        if (
-            coin.reverse_thumbnail
-        ) {
-
-            images += `
-
-                <div>
-
-                    <div class="
-                        small
-                        text-muted
-                        mb-1
-                    ">
-                        Reverse
-                    </div>
-
-                    <img
-                        src="${escapeHtml(
-                            coin.reverse_thumbnail
-                        )}"
-                        alt="Numista reverse"
-                        style="
-                            max-width: 180px;
-                            max-height: 180px;
-                            object-fit: contain;
-                        ">
-
-                </div>
-            `;
-
-        }
-
-
-        images +=
-            "</div>";
-
-    }
 
 
    // ========================================================
@@ -2252,89 +1926,49 @@ if (
     // BUILD SELECTED COIN CARD
     // ========================================================
 
-    box.innerHTML = `
+    const photos = ["obverse","reverse"].map(side => {
+        const src = coin[side+"_image"] || coin[side+"_thumbnail"];
+        if (!src) return "";
+        return `<button type="button" aria-label="Enlarge ${side}">
+          <img src="${escapeHtml(src)}" alt="Numista ${side}"></button>`;
+    }).join("");
+    const facts = [coin.issuer, coinYear.value, coin.composition].filter(Boolean).join(" · ");
+    const measurements = [coin.weight && coin.weight+" g", coin.diameter && coin.diameter+" mm"].filter(Boolean).join(" · ");
+    box.innerHTML = `<div class="card-body">
+        <div class="entry-row"><span class="match-eyebrow">Numista match · N#${escapeHtml(coin.id)}</span>
+        <button type="button" class="entry-link" id="changeMatch">Change</button></div>
+        <div class="coin-pair">${photos}</div>
+        <h2>${escapeHtml(coin.title)}</h2>
+        <div class="text-muted mt-1">${escapeHtml(facts)}</div>
+        <div class="text-muted small">${escapeHtml(measurements)}</div>
+        ${mintHtml}
+        <div id="numistaVariantArea"></div>
+    </div>`;
+    box.querySelector("#changeMatch").onclick = () => {
+        searchName.focus();
+        searchName.select();
+    };
+    box.querySelectorAll(".coin-pair button").forEach(button => {
+        const img = button.querySelector("img");
+        const side = img.alt.split(" ")[1];
+        img.onerror = () => {
+            img.onerror = null;
+            if (coin[side+"_thumbnail"]) img.src = coin[side+"_thumbnail"];
+        };
+        button.onclick = () => {
+            const zoom = zoomDialog;
+            zoom.querySelector("img").src = img.src;
+            zoom.querySelector("img").alt = img.alt;
+            zoom.showModal();
+        };
+    });
 
-        <div class="card-body">
-
-            <h5 class="card-title">
-
-                ${escapeHtml(
-                    coin.title
-                )}
-
-            </h5>
-
-
-            <div>
-
-                <strong>
-                    Issuer:
-                </strong>
-
-                ${escapeHtml(
-                    coin.issuer
-                    || "Unknown"
-                )}
-
-            </div>
-
-
-            <div>
-
-                <strong>
-                    Denomination:
-                </strong>
-
-                ${escapeHtml(
-                    coin.denomination
-                    || "Unknown"
-                )}
-
-            </div>
-
-
-            <div>
-
-                <strong>
-                    Composition:
-                </strong>
-
-                ${escapeHtml(
-                    coin.composition
-                    || "Unknown"
-                )}
-
-            </div>
-
-
-           ${mintHtml}
-
-<div
-    id="numistaVariantArea"
-    class="mt-3">
-</div>
-
-${images}
-
-
-            <div class="
-                small
-                text-muted
-                mt-3
-            ">
-
-                Catalogue information
-                supplied by Numista.
-
-            </div>
-
-        </div>
-    `;
 
 
     resultsBox.prepend(
         box
     );
+
 
 
     // ========================================================
@@ -2347,6 +1981,7 @@ ${images}
         button.addEventListener("click", () => {
             const search = document.getElementById("mintSearchInput");
             if (search) {
+                identity.open = true;
                 search.value = button.dataset.mintName || "";
                 search.dispatchEvent(new Event("input", { bubbles: true }));
                 search.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -2503,8 +2138,8 @@ if (
 }
 
 
-mintMarkInput.value =
-    mintMark;
+mintMarkInput.value = mintMark;
+mintMarkInput.dispatchEvent(new Event("change", {bubbles:true}));
 const selectedMintOption =
     mintSelect.options[
         mintSelect.selectedIndex
@@ -2993,6 +2628,67 @@ searchYear.addEventListener(
     }
 );
 
+const entry = document.getElementById("coinEntry");
+const identity = document.getElementById("identity");
+const quantity = entry.elements.quantity;
+const zoomDialog = document.getElementById("referenceZoom");
+zoomDialog.querySelector("button").onclick = () => zoomDialog.close();
+entry.querySelectorAll("[data-step]").forEach(button => {
+    button.onclick = () => {
+        quantity.value = Math.max(1, Math.floor(Number(quantity.value) || 1) + Number(button.dataset.step));
+        quantity.dispatchEvent(new Event("input", {bubbles:true}));
+    };
+});
+quantity.oninput = () => document.getElementById("unitHint").hidden = Number(quantity.value) <= 1;
+entry.addEventListener("invalid", event => {
+    const group = event.target.closest("details");
+    if (group) group.open = true;
+}, true);
+entry.addEventListener("change", () => {
+    const count = [...entry.querySelectorAll('input[type=file]')].filter(input=>input.files.length).length;
+    document.getElementById("photoCount").textContent = count ? "("+count+")" : "";
+});
+entry.querySelectorAll(".form-label").forEach(label => {
+    const field = label.parentElement.querySelector("input");
+    if (!label.htmlFor && field?.id) label.htmlFor = field.id;
+});
+const countries = new Set([...mintSelect.options].map(option=>option.dataset.country).filter(Boolean));
+for (const name of [...countries].sort()) document.getElementById("numistaCountrySuggestions").append(new Option(name,name));
+let selectedType = null;
+let revision = 0;
+let queryYear = "";
+function clearReference() {
+    selectedType = null;
+    existingTypeId = null;
+    existingTypeMatches = [];
+    if (matchesPanel) matchesPanel.replaceChildren();
+    resultsBox.replaceChildren();
+    statusBox.replaceChildren();
+    for (const field of [numistaTypeId,numistaIssueId,variantInput,mintageInput,
+        obverseImageInput,reverseImageInput,numistaUrlInput,obverseCopyrightInput,
+        obverseLicenseInput,reverseCopyrightInput,reverseLicenseInput]) field.value = "";
+}
+document.getElementById("manualEntry").onclick = () => {
+    revision++;
+    clearReference();
+    identity.open = true;
+    coinName.focus();
+};
+coinYear.addEventListener("change", () => {
+    if (!selectedType) return;
+    numistaIssueId.value = variantInput.value = mintageInput.value = mintMarkInput.value = "";
+    document.getElementById("mintSearchInput").value = "";
+    showSelectedCoin(selectedType);
+});
+document.getElementById("numistaSearchCountry").onkeydown = e => {
+    if (e.key === "Enter") {e.preventDefault();searchNumista();}
+};
+entry.onsubmit = event => {
+    if (entry.dataset.saving) {event.preventDefault();return;}
+    entry.dataset.saving = "1";
+};
+window.addEventListener("pageshow",()=>delete entry.dataset.saving);
+
 // If opened from Identify Coin, load that Numista type automatically.
 loadCoinFromIdentifyPage();
 
@@ -3413,25 +3109,6 @@ document.addEventListener("DOMContentLoaded", function () {
         document.querySelector('form[method="POST"]');
     if (!mainForm) return;
 
-    if (!document.getElementById("saveAddAnotherSimilar")) {
-        const saveSimilar = document.createElement("button");
-        saveSimilar.type = "submit";
-        saveSimilar.name = "save_action";
-        saveSimilar.value = "add_similar";
-        saveSimilar.id = "saveAddAnotherSimilar";
-        saveSimilar.className = "btn btn-outline-warning ms-2";
-        saveSimilar.textContent = "Save & Add Another Similar";
-
-        const buttons = Array.from(
-            mainForm.querySelectorAll('button[type="submit"], input[type="submit"]')
-        );
-        const normalSubmit = buttons[buttons.length - 1];
-        if (normalSubmit) {
-            normalSubmit.insertAdjacentElement("afterend", saveSimilar);
-        } else {
-            mainForm.appendChild(saveSimilar);
-        }
-    }
 
     {% if prefill_coin %}
     const prefill = {{ prefill_coin | tojson }};
@@ -3444,13 +3121,13 @@ document.addEventListener("DOMContentLoaded", function () {
         banner.innerHTML =
             "<strong>Add Similar Coin</strong><br>" +
             "Type information copied from <strong>" +
-            String(prefill._source_name || "the selected coin") +
+            escapeHtml(prefill._source_name || "the selected coin") +
             sourceYear +
             "</strong>. Enter the new year and change anything that differs. " +
             "Personal photos, condition, value, purchase information, notes, " +
             "mintage, and Numista issue ID were left blank.";
 
-        const heading = document.querySelector("h1");
+        const heading = document.querySelector(".entry-tabs");
         if (heading) heading.insertAdjacentElement("afterend", banner);
         else mainForm.insertAdjacentElement("beforebegin", banner);
     }
