@@ -1018,11 +1018,24 @@ function escapeHtml(value) {
 async function searchNumista() {
 
     const raw = searchName.value.trim();
-    const country = document.getElementById("numistaSearchCountry").value.trim();
+    let country = document.getElementById("numistaSearchCountry").value.trim();
     const isId = /^N\s*#\s*\d+$/i.test(raw);
     const embedded = !isId && raw.match(/(?:^|\s)((?:1\d{3}|20\d{2}))(?=\s|$)/);
     const year = searchYear.value.trim() || embedded?.[1] || "";
-    const name = embedded ? raw.replace(embedded[0]," ").trim() : raw;
+    let name = embedded ? raw.replace(embedded[0]," ").trim() : raw;
+    // An explicit issuer filter always wins. Prefer longer issuer names
+    // so "British India" stays distinct from "British".
+    if (!country && !isId) {
+        const phrase = name.toLowerCase().replace(/\s+/g," ");
+        for (const [alias, issuer] of issuerTerms) {
+            if (phrase === alias || phrase.startsWith(alias+" ") || phrase.endsWith(" "+alias)) {
+                country = issuer;
+                name = phrase.startsWith(alias) ? phrase.slice(alias.length).trim() :
+                    phrase.slice(0,-alias.length).trim();
+                break;
+            }
+        }
+    }
     if (!name && !country && !year) {
         statusBox.textContent = "Enter a coin, country, year or Numista N#.";
         return;
@@ -1292,7 +1305,9 @@ function renderExistingMatches() {
     const mintId = mintSelect.value;
     const mintMarkInput = document.querySelector('[name="mint_mark"]');
     const mintMark = (mintMarkInput?.value || '').trim().toLowerCase();
-    const rows = existingTypeMatches.map(c => {
+    const sameDate = existingTypeMatches.filter(c => year && c.year === year);
+    const otherDates = existingTypeMatches.filter(c => !year || c.year !== year);
+    const rows = [...sameDate, ...otherDates].map(c => {
         const sameYear = year && c.year === year;
         const sameMint = mintId
             ? String(c.mint_id || '') === mintId
@@ -1310,11 +1325,15 @@ function renderExistingMatches() {
             '</div>' +
             '</div>';
     }).join('');
-    matchesPanel.innerHTML = '<div class="card border-primary my-3"><div class="card-body">' +
-        '<h5>Previously collected (' + existingTypeMatches.length + ')</h5>' +
-        '<p class="small">Check the year and mint in the form. An exact match can increase quantity; otherwise continue adding a new coin.</p>' +
-        rows + '<button type="button" class="btn btn-outline-primary" id="continueNewCoin">Continue as New Coin</button>' +
-        '</div></div>';
+    const copies = sameDate.reduce((sum,c)=>sum+Number(c.quantity || 1),0);
+    const summary = copies
+        ? year + " · " + copies + " already owned · Check mint"
+        : "Previously collected (" + existingTypeMatches.length + ")";
+    const expanded = matchesPanel.querySelector("details")?.open;
+    matchesPanel.innerHTML = '<details class="my-2" ' + (expanded ? 'open' : '') + '>' +
+        '<summary style="color:var(--gold)">' + escapeHtml(summary) + '</summary>' +
+        rows + '<button type="button" class="btn btn-outline-primary" id="continueNewCoin">Continue as new coin</button>' +
+        '</details>';
     matchesPanel.querySelectorAll('[data-increase-id]').forEach(button => {
         button.addEventListener('click', async () => {
             const id = Number(button.dataset.increaseId);
@@ -1347,7 +1366,7 @@ async function loadExistingTypeMatches(typeId) {
     existingTypeId = Number(typeId);
     if (!matchesPanel) {
         matchesPanel = document.createElement('div');
-        statusBox.insertAdjacentElement('afterend', matchesPanel);
+        resultsBox.insertAdjacentElement('afterend', matchesPanel);
     }
     matchesPanel.innerHTML = '<div class="text-muted">Checking your collection...</div>';
     try {
@@ -2139,7 +2158,7 @@ if (
 
 
 mintMarkInput.value = mintMark;
-mintMarkInput.dispatchEvent(new Event("change", {bubbles:true}));
+mintSelect.dispatchEvent(new Event("change", {bubbles:true}));
 const selectedMintOption =
     mintSelect.options[
         mintSelect.selectedIndex
@@ -2654,6 +2673,17 @@ entry.querySelectorAll(".form-label").forEach(label => {
 });
 const countries = new Set([...mintSelect.options].map(option=>option.dataset.country).filter(Boolean));
 for (const name of [...countries].sort()) document.getElementById("numistaCountrySuggestions").append(new Option(name,name));
+const issuerTerms = [
+    ...[...countries].map(country=>[country.toLowerCase(),country]),
+    ...Object.entries({
+        "united kingdom":"United Kingdom","uk":"United Kingdom","great britain":"United Kingdom",
+        "british india":"British India","british east africa":"British East Africa",
+        "british west africa":"British West Africa","british":"United Kingdom",
+        "us":"United States","usa":"United States","american":"United States",
+        "canadian":"Canada","french":"France","german":"Germany","australian":"Australia",
+        "mexican":"Mexico","japanese":"Japan","italian":"Italy","spanish":"Spain"
+    })
+].sort((a,b)=>b[0].length-a[0].length);
 let selectedType = null;
 let revision = 0;
 let queryYear = "";
