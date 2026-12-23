@@ -1035,17 +1035,33 @@ def ensure_coin_date_schema():
 
         # Backfill existing coins once. Clear catalog aliases are normalized;
         # ambiguous historical/multi-territory issuers are flagged for review.
-        rows = db.session.execute(
-            text("SELECT id, country, set_country FROM coin")
-        ).fetchall()
-        for coin_id, issuer, existing_set_country in rows:
-            if existing_set_country:
-                continue
+        # Ambiguous issuers intentionally keep a NULL country. Do not
+        # rewrite these on each worker startup over a remote connection.
+        rows = db.session.execute(text(
+            "SELECT id, country, set_country, set_country_review FROM coin "
+            "WHERE set_country IS NULL OR set_country = ''"
+        )).fetchall()
+        changes = []
+        for coin_id, issuer, existing, flagged in rows:
             canonical, needs_review = _canonical_set_country(issuer)
-            db.session.execute(
-                text("UPDATE coin SET set_country = :country, set_country_review = :review WHERE id = :id"),
-                {"country": canonical, "review": 1 if needs_review else 0, "id": coin_id},
-            )
+            if (existing, flagged) != (canonical, int(needs_review)):
+                changes.append((coin_id, canonical, int(needs_review)))
+
+        # Bound both round trips and SQLite bind counts. Never replace a
+        # country assigned between the initial read and the update.
+        for start in range(0, len(changes), 100):
+            batch = changes[start:start + 100]
+            params = {}
+            for n, (coin_id, country, review) in enumerate(batch):
+                params.update({f"id{n}": coin_id, f"c{n}": country, f"r{n}": review})
+            ids = ",".join(f":id{n}" for n in range(len(batch)))
+            countries = " ".join(f"WHEN :id{n} THEN :c{n}" for n in range(len(batch)))
+            reviews = " ".join(f"WHEN :id{n} THEN :r{n}" for n in range(len(batch)))
+            db.session.execute(text(
+                f"UPDATE coin SET set_country = CASE id {countries} END, "
+                f"set_country_review = CASE id {reviews} END "
+                f"WHERE id IN ({ids}) AND (set_country IS NULL OR set_country = '')"
+            ), params)
         db.session.commit()
         _coin_date_schema_checked = True
     except Exception:
