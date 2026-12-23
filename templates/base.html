@@ -227,6 +227,94 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 </script>
 
+<style>
+#phoneTabs, #phoneMore {display:none}
+@media (max-width:700px) and (pointer:coarse) {
+  html {--phone-height:calc(58px + env(safe-area-inset-bottom,0px));scroll-padding-bottom:var(--phone-height)}
+  body {padding-bottom:var(--phone-height)}
+  body > nav.navbar .navbar-nav, body > nav.navbar .navbar-toggler, #quickAdd {display:none!important}
+  body > nav.navbar > .container {justify-content:center;display:flex}
+  body > nav.navbar .navbar-brand {font:650 16px/32px system-ui;margin:0;padding:0}
+  body main .entry-actions {bottom:var(--phone-height)}
+  #phoneTabs, #phoneMore {box-sizing:border-box;background:#f5f6f8;color:#18191b;font:14px system-ui}
+  #phoneTabs {display:flex;position:fixed;bottom:0;left:0;width:100%;height:var(--phone-height);
+    border-top:1px solid #bcc0c6;z-index:1025;padding-bottom:env(safe-area-inset-bottom,0px)}
+  #phoneTabs :is(a,button), #phoneMore :is(a,button) {
+    display:flex;align-items:center;gap:12px;background:none;border:0;margin:0;
+    color:inherit;text-decoration:none;font:inherit;min-height:44px;padding:0}
+  #phoneTabs > :is(a,button), #phoneMore #phoneTabs > :is(a,button) {
+    flex:1;flex-direction:column;justify-content:center;gap:3px;font:500 11px system-ui;color:#45484d}
+  #phoneTabs > :is(a,button)[aria-current], #phoneMore #phoneTabs > button {color:#090a0b;font-weight:750}
+  #phoneTabs svg, #phoneMore svg {width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  #phoneTabs button svg {stroke-width:4}
+  #phoneTabs [aria-current] svg {stroke-width:2.5}
+  body:has(#phoneMore[open]) {overflow:hidden}
+  #phoneMore[open] {display:flex;flex-direction:column;position:fixed;inset:auto 0 0;
+    margin:0;border:0;width:100%;max-width:none;max-height:92dvh;border-radius:20px 20px 0 0;padding:0}
+  #phoneMore::backdrop {background:#0c10164d}
+  #phoneMore #phoneTabs {position:static;flex:none}
+  #phoneOptions {overflow:auto;overscroll-behavior:contain;padding:8px 18px 16px}
+  #phoneOptions:before {content:'';display:block;width:44px;height:4px;border-radius:4px;background:#bcbfc4;margin:auto}
+  #phoneMore #phoneOptions :is(a,button) {width:100%;border-bottom:1px solid #d1d4d9;font-size:16px}
+  #phoneOptions a:after {content:'›';margin-left:auto;color:#595e65;font-size:21px}
+  #phoneMore #phoneOptions #phoneClose {justify-content:space-between;font-size:19px;font-weight:700}
+  #phoneOptions small {display:block;letter-spacing:.08em;font-weight:600;color:#53575c;margin-top:16px}
+  #phoneOptions form {margin:0}
+}
+</style>
+{% macro phone_icon(path) -%}
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="{{ path }}"/></svg>
+{%- endmacro %}
+{% set route = request.path %}
+{% set tab = 'home' if route=='/' else 'add' if route in ['/add','/banknotes/add'] else 'coins' if route.startswith(('/coin','/banknotes')) else 'sets' if route.startswith(('/sets','/human-story')) else 'more' %}
+<nav id="phoneTabs" aria-label="Mobile navigation">
+  <a href="/" {% if tab=='home' %}aria-current="page"{% endif %}>{{ phone_icon('M2 11 12 2l10 9M5 9v12h5v-7h4v7h5V9') }}Home</a>
+  <a href="/coins" {% if tab=='coins' %}aria-current="page"{% endif %}>{{ phone_icon('M9 5a6 2.5 0 1 0 12 0a6 2.5 0 1 0-12 0v4q6 4 12 0V5m0 4v4q-2 1.5-5 1.5M2 14a6 2.5 0 1 0 12 0a6 2.5 0 1 0-12 0v4q6 5 12 0v-4') }}Collection</a>
+  {% if is_owner %}
+  <a href="/add" {% if tab=='add' %}aria-current="page"{% endif %}><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" fill="currentColor"/><path stroke="white" d="M7 12h10M12 7v10"/></svg>Add</a>
+  {% endif %}
+  <a href="/sets" {% if tab=='sets' %}aria-current="page"{% endif %}>{{ phone_icon('M2 6l12-4 5 16-12 4ZM17 4l5 1-2 10') }}Sets</a>
+  <button type="button" aria-haspopup="dialog" aria-controls="phoneMore" {% if tab=='more' %}aria-current="true"{% endif %}>{{ phone_icon('M4 12h.3m7.5 0h.3m7.6 0h.3') }}More</button>
+</nav>
+<dialog id="phoneMore" aria-labelledby="phoneTitle">
+  <div id="phoneOptions">
+    <button id="phoneClose" type="button" aria-label="Close menu"><span id="phoneTitle">More</span>{{ phone_icon('M6 6l12 12M6 18 18 6') }}</button>
+    <a href="/artifacts">{{ phone_icon('M3 4h18v16H3ZM3 12h18M10 8h4m-4 8h4') }}Cabinet</a>
+    <a href="/globe">{{ phone_icon('M2 12a10 10 0 1 0 20 0a10 10 0 1 0-20 0h20M12 2q-9 10 0 20q9-10 0-20') }}Globe</a>
+    <a href="{{ url_for('collection_timeline') }}">{{ phone_icon('M2 12h7m6 0h7M9 12a3 3 0 1 0 6 0a3 3 0 1 0-6 0M2 10v4m20-4v4') }}Timeline</a>
+    {% if is_owner %}
+    <a href="{{ url_for('collection_value') }}">{{ phone_icon('M12 2v20M18 7C18 2 6 2 6 8s12 2 12 8-12 6-12 1') }}Collection value</a>
+    <small>OWNER TOOLS</small>
+    <a href="{{ url_for('download_database') }}" onclick="return confirm('Download a backup of your coin database?')">{{ phone_icon('M12 2v13m-5-5 5 5 5-5M3 16v5h18v-5') }}Download database</a>
+    <form method="post" action="{{ url_for('owner_logout') }}"><button type="submit">{{ phone_icon('M11 3H3v18h8M8 12h14m-5-5 5 5-5 5') }}Log out</button></form>
+    {% else %}
+    <a href="{{ url_for('owner_login') }}">Owner login</a>
+    {% endif %}
+  </div>
+</dialog>
+<script>
+(() => {
+  const tabs = document.getElementById('phoneTabs');
+  const sheet = document.getElementById('phoneMore');
+  const more = tabs.querySelector('button');
+  const restore = () => { sheet.before(tabs); };
+  more.onclick = () => {
+    if (sheet.open) return sheet.close();
+    sheet.append(tabs);
+    sheet.showModal();
+  };
+  document.getElementById('phoneClose').onclick = () => sheet.close();
+  sheet.onclick = event => { if (event.target === sheet) sheet.close(); };
+  sheet.onclose = () => {
+    if (sheet.open) return;
+    restore();
+    more.focus({preventScroll:true});
+  };
+  matchMedia('(max-width:700px) and (pointer:coarse)').addEventListener('change', () => sheet.close());
+  window.addEventListener('pagehide', () => { if (sheet.open) sheet.close(); });
+})();
+</script>
+
 </body>
 
 </html>
