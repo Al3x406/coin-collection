@@ -403,7 +403,7 @@ body .navbar {padding:2px 0}
    sheet.onclick=e=>{if(e.clientY<sheet.getBoundingClientRect().top && e.target===sheet)sheet.close()};
    let timer,dragging=false,pending=false;
    const top=()=>tools.offsetHeight+6;
-   const travel=()=>Math.max(1,innerHeight-top()-58);
+   const travel=()=>Math.max(1,innerHeight-top()-58-(document.getElementById("phoneTabs")?.offsetHeight || 0));
    const limit=()=>Math.max(1,document.documentElement.scrollHeight-innerHeight);
    function update(show){
      pending=false;
