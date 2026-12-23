@@ -1386,6 +1386,82 @@ body{background:var(--hs-bg);}
 
 </style>
 
+<style>
+#storyPhone {display:none}
+@media(max-width:700px) and (pointer:coarse){
+ body main.container.py-4:has(#storyPhone.ready){padding:0!important;max-width:none}
+ #storyPhone.ready{display:block;--gold:#f0c778;--line:#9b7941;background:#070e15;color:#f6f5f1;font:15px/1.4 system-ui}
+ #storyPhone.ready~.human-story-page{display:none}
+ #storyPhone.ready.expanded~.human-story-page{display:block;margin:0 auto;padding-top:0}
+ #storyPhone.ready~.human-story-page>:is(.hs-hero,.hs-nav,.era:not(.phoneChapter)),#storyPhone.ready~.human-story-page .phoneChapter .era-summary{display:none}
+ #storyPhone [hidden]{display:none!important}
+ #storyPhone button,#storyPhone select{font:inherit;color:inherit;background:none;border:none;min-height:40px;padding:0 7px}
+ #storyPhone button:disabled{opacity:.35}
+ #storyPhone a{color:var(--gold);text-decoration:none}
+ #storyPhone :focus-visible{outline:2px solid white;outline-offset:-3px}
+ #storyPhone header{padding:25vw 14px 10px;background:linear-gradient(transparent 32%,#070e15 78%),url("{{ url_for('static',filename='human_story_art/Banner_timeline.jpg') }}") center top/100% auto no-repeat}
+ #storyPhone h1{font:italic 600 clamp(23px,6.8vw,34px) Georgia,serif;text-align:center;color:var(--gold);margin:0 0 8px}
+ #storyPhone .spRow{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:13px}
+ #storyPhone .spBar{height:3px;border-radius:4px;overflow:hidden;background:#40454a;margin-top:6px}
+ #storyPhone .spBar span{display:block;height:100%;background:var(--gold)}
+ #storyPhone #spNav{position:sticky;top:0;z-index:4;background:#091017;border-block:1px solid var(--line);padding:0 8px}
+ #storyPhone #spEra{min-width:0;max-width:65%;font-size:16px;color:var(--gold)}
+ #storyPhone option{background:#0b121a;color:white}
+ #storyPhone #spPicture{display:flex;flex-direction:column;justify-content:end;min-height:clamp(128px,38vw,210px);padding:36px 14px 10px;
+ background:linear-gradient(transparent 18%,#070e15ed 90%),var(--scene) center/cover}
+ #storyPhone :is(h2,h3){font:600 21px/1.15 Georgia,serif;color:var(--gold);margin:0 0 5px}
+ #storyPhone #spFilters{display:flex;border:1px solid var(--line);margin:0 13px;border-radius:9px;overflow:hidden}
+ #storyPhone #spFilters button{flex:1;font-size:14px;min-height:36px}
+ #storyPhone #spFilters button+button{border-left:1px solid var(--line)}
+ #storyPhone #spFilters [aria-pressed=true]{background:var(--gold);color:#15130f;font-weight:650}
+ #storyPhone #spCoins{display:grid;grid-template-columns:1fr 1.28fr 1fr;align-items:center;padding:12px 6px 0;touch-action:pan-y pinch-zoom;user-select:none}
+ #storyPhone #spCoins button{min-width:0;display:grid;justify-items:center;gap:6px;font-size:13px;padding:0 4px}
+ #storyPhone #spCoins button:first-child{grid-column:1}
+ #storyPhone #spCoins button[aria-current]{color:var(--gold);font-weight:650}
+ #storyPhone .spDisc{position:relative;display:grid;place-items:center;border:1px dashed var(--gold);border-radius:50%;width:min(23vw,115px);aspect-ratio:1;background:#111921;color:var(--gold);font-size:25px}
+ #storyPhone [aria-current] .spDisc{width:min(30vw,151px);border-width:2px}
+ #storyPhone .spDisc.held{border-style:solid}
+ #storyPhone .held:after{content:'✓';position:absolute;bottom:0;right:2%;background:var(--gold);color:#16140f;font:bold 14px/23px system-ui;width:23px;border-radius:50%}
+ #storyPhone .spDisc img{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;object-fit:contain;pointer-events:none}
+ #storyPhone #spSteps{margin:0 14px;border-bottom:1px solid var(--line);color:var(--gold)}
+ #storyPhone #spSteps button{font-size:26px;width:48px}
+ #storyPhone #spText{padding:12px 17px 8px;overflow-wrap:anywhere}
+ #storyPhone #spText small{color:var(--gold);font-weight:600}
+ #storyPhone #spText p{margin:6px 0 10px}
+ #storyPhone #spText h3{margin-top:6px;color:white}
+ #storyPhone #spDetail{color:#c7cbd1;font-size:14px}
+ #storyPhone #spFull{width:100%;color:var(--gold);border-block:1px solid #69532e;padding:10px}
+}
+</style>
+<section id="storyPhone" aria-label="Minted Through Time">
+ <header>
+  <h1>Minted Through Time</h1>
+  <div class="spRow"><span>{{ completed }} of {{ total }} moments collected</span><span>{{ percent }}%</span></div>
+  <div class="spBar"><span style="width:{{ percent }}%"></span></div>
+ </header>
+ <div class="spRow" id="spNav">
+  <select id="spEra" aria-label="Jump to era">
+  {% for e in eras %}<option value="{{ loop.index0 }}" data-title="{{ e.title }}" data-range="{{ e.range }}" data-picture="{{ url_for('static',filename='human_story_art/' ~ e.theme ~ '.jpg') }}" data-count="{{ e.completed }} / {{ e.total }}" data-id="era-{{ e.id }}">{{ e.roman }} · {{ ['Origins','Faith & Kingdoms','Exploration','Revolutions','Industry','World Wars','Cold War','Modern World'][loop.index0] }}</option>{% endfor %}
+  </select>
+  <button id="spNextEra" aria-label="Next era"></button>
+ </div>
+ <div id="spPicture"><h2></h2><div class="spRow"><span></span><span></span></div></div>
+ <div id="spFilters" role="group" aria-label="Filter moments"><button>All</button><button>Owned</button><button>Missing</button></div>
+ <div id="spCoins" aria-label="Swipe to browse historical moments"></div>
+ <div class="spRow" id="spSteps"><button aria-label="Previous moment">‹</button><span></span><button aria-label="Next moment">›</button></div>
+ <div id="spText" aria-live="polite"><small></small><h3></h3><p></p><p id="spDetail"></p><a></a></div>
+ <button id="spFull" aria-expanded="false">Explore illustrated timeline ↓</button>
+ <div id="spData" hidden>
+ {% for e in eras %}{% set chapter=loop.index0 %}
+ {% for m in e.moments %}{% set c=m.coin %}
+ <div data-era="{{ chapter }}" data-date="{{ m.dates }}" data-title="{{ m.title }}" data-story="{{ m.story }}" data-rule="{{ m.coin_rule }}"
+ {% if c %}data-link="{{ url_for('coin_detail',coin_id=c.id) }}" data-name="{{ c.name }}"
+ {% if c.personal_obverse_image or c.personal_reverse_image %}data-photo="{{ url_for('static',filename='uploads/coins/' ~ (c.personal_obverse_image or c.personal_reverse_image)) }}"{% endif %}
+ {% endif %}></div>
+ {% endfor %}{% endfor %}
+ </div>
+</section>
+
 <div class="human-story-page">
 
 
@@ -2416,5 +2492,134 @@ body{background:var(--hs-bg);}
  for(const s of states)new MutationObserver(schedule).observe(s.era,{attributes:true,attributeFilter:['class']});
  schedule();
 })();
+</script>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+(()=>{
+ const phone=matchMedia('(max-width:700px) and (pointer:coarse)');
+ const get=id=>document.getElementById(id);
+ const root=get('storyPhone'),era=get('spEra'),nextEra=get('spNextEra'),full=get('spFull');
+ const coins=get('spCoins'),steps=get('spSteps'),text=get('spText'),picture=get('spPicture');
+ const filters=[...get('spFilters').children],options=[...era.options];
+ const all=[...get('spData').children].map((el,id)=>({...el.dataset,id,chapter:Number(el.dataset.era)}));
+ const chapters=options.map(o=>get(o.dataset.id));
+ const grouped=options.map((_,i)=>all.filter(m=>m.chapter===i));
+ const matches=(m,f)=>f===0||(f===1?!!m.link:!m.link);
+ let mode=0,current=all[0],visible=all,expanded=null;
+ function expand(open){
+   if(expanded){
+     expanded.classList.remove('phoneChapter');
+     if(expanded.classList.contains('open'))expanded.querySelector('.era-summary').click();
+     expanded=null;
+   }
+   root.classList.toggle('expanded',open);
+   full.setAttribute('aria-expanded',String(open));
+   full.textContent=open?'Close illustrated timeline ↑':'Explore illustrated timeline ↓';
+   if(open){
+     expanded=chapters[current.chapter];
+     expanded.classList.add('phoneChapter');
+     if(!expanded.classList.contains('open'))expanded.querySelector('.era-summary').click();
+     window.dispatchEvent(new Event('resize'));
+   }
+ }
+ function draw(){
+   if(expanded&&expanded!==chapters[current.chapter])expand(false);
+   const chapter=current.chapter,opt=options[chapter].dataset;
+   const local=grouped[chapter].filter(m=>matches(m,mode));
+   const at=visible.indexOf(current),pos=local.indexOf(current);
+   era.value=String(chapter);
+   nextEra.textContent=(chapter+1)+' of '+options.length+' eras ›';
+   nextEra.disabled=!visible.some(m=>m.chapter>chapter);
+   picture.style.setProperty('--scene','url("'+opt.picture+'")');
+   picture.querySelector('h2').textContent=opt.title;
+   picture.querySelector('span').textContent=opt.range;
+   picture.querySelector('span:last-child').textContent=opt.count;
+   filters.forEach((b,i)=>{
+     b.setAttribute('aria-pressed',String(mode===i));
+     b.disabled=!all.some(m=>matches(m,i));
+   });
+   options.forEach((o,i)=>o.disabled=!grouped[i].some(m=>matches(m,mode)));
+   steps.firstElementChild.disabled=at===0;
+   steps.lastElementChild.disabled=at===visible.length-1;
+   steps.querySelector('span').textContent=(pos+1)+' of '+local.length+(mode===1?' owned':mode===2?' missing':'');
+   coins.replaceChildren();
+   for(const delta of [-1,0,1]){
+     const m=visible[at+delta];
+     if(!m){coins.append(document.createElement('span'));continue}
+     const b=document.createElement('button'),disc=document.createElement('span'),date=document.createElement('span');
+     b.setAttribute('aria-label',m.title+', '+m.date+(m.link?', collected':', missing'));
+     if(!delta)b.setAttribute('aria-current','step');
+     disc.className='spDisc'+(m.link?' held':'');
+     disc.textContent=m.link?'●':'+';
+     if(m.link){
+       const idx=grouped[m.chapter].indexOf(m);
+       const stock=chapters[m.chapter].querySelectorAll('.preview-coin')[idx]?.querySelector('img')?.src;
+       if(m.photo||stock){
+         const img=new Image();img.alt='';img.draggable=false;
+         img.onerror=()=>{if(stock&&img.src!==stock)img.src=stock;else img.remove()};
+         img.src=m.photo||stock;disc.append(img);
+       }
+     }
+     date.textContent=m.date;b.append(disc,date);coins.append(b);
+     b.onclick=()=>{
+       if(delta)choose(m);
+       else if(m.link)location.assign(m.link);
+       else text.scrollIntoView({block:'nearest'});
+     };
+   }
+   text.querySelector('small').textContent=current.date+' · '+(current.link?'COLLECTED':'MISSING');
+   text.querySelector('h3').textContent=current.title;
+   text.querySelector('p').textContent=current.story;
+   get('spDetail').textContent=(current.link?'Coin connection: ':'Needed: ')+current.rule;
+   const link=text.querySelector('a');
+   link.hidden=!current.link;
+   if(current.link){link.href=current.link;link.textContent='View '+current.name+' ›'}
+ }
+ function choose(m){
+   if(!m)return;
+   current=m;draw();
+   try{sessionStorage.setItem('storyPosition',JSON.stringify([mode,current.id]))}catch{}
+ }
+ function step(d){choose(visible[visible.indexOf(current)+d])}
+ steps.firstElementChild.onclick=()=>step(-1);
+ steps.lastElementChild.onclick=()=>step(1);
+ nextEra.onclick=()=>choose(visible.find(m=>m.chapter>current.chapter));
+ era.onchange=()=>choose(visible.find(m=>m.chapter===Number(era.value)));
+ filters.forEach((b,i)=>b.onclick=()=>{
+   mode=i;visible=all.filter(m=>matches(m,i));
+   choose(visible.includes(current)?current:visible.find(m=>m.chapter===current.chapter)||visible.find(m=>m.id>current.id)||visible[0]);
+ });
+ full.onclick=()=>expand(!expanded);
+ let start;
+ coins.addEventListener('touchstart',e=>{start=e.touches.length===1?e.touches[0]:null},{passive:true});
+ coins.addEventListener('touchcancel',()=>start=null);
+ coins.addEventListener('touchend',e=>{
+   if(!start)return;
+   const end=e.changedTouches[0],dx=end.clientX-start.clientX,dy=end.clientY-start.clientY;
+   start=null;
+   if(Math.abs(dx)>36&&Math.abs(dx)>1.4*Math.abs(dy)){
+     if(e.cancelable)e.preventDefault();
+     step(dx<0?1:-1);
+   }
+ },{passive:false});
+ function init(){
+   if(!phone.matches){if(expanded)expand(false);return}
+   if(!all.length||root.classList.contains('ready'))return;
+   try{
+     const [saved,id]=JSON.parse(sessionStorage.getItem('storyPosition')||'[]');
+     if(all[id]&&[0,1,2].includes(saved)){
+       current=all[id];mode=matches(current,saved)?saved:0;
+     }
+   }catch{}
+   const target=options.findIndex(o=>'#'+o.dataset.id===location.hash);
+   if(target>=0){current=grouped[target][0];mode=0}
+   visible=all.filter(m=>matches(m,mode));
+   draw();root.classList.add('ready');
+ }
+ phone.addEventListener('change',init);
+ init();
+})();
+
+});
 </script>
 {% endblock %}
