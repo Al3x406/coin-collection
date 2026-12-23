@@ -1424,24 +1424,30 @@ body{background:var(--hs-bg);}
  #historyList .hlNav select{flex:1;min-width:0;color:var(--gold);font-size:16px}
  #historyList .hlNav button{font:600 13px system-ui;padding:0 7px;border-radius:7px}
  #historyList button[aria-pressed=true]{color:#14110c;background:var(--gold)}
- #historyList section{scroll-margin-top:49px}
- #historyList h2{font:600 20px Georgia,serif;color:var(--gold);margin:0 0 3px}
- #historyList .hlBanner{padding:39px 14px 9px;background:linear-gradient(transparent,#070e14ed 90%),var(--chapter) center 42%/cover}
+ #historyList section{scroll-margin-top:49px;margin:7px 9px}
+ #historyList .hlTitle{display:block;font:600 20px Georgia,serif;color:var(--gold);margin:0 0 3px}
+ #historyList .hlBanner{position:relative;display:block;width:100%;text-align:left;border-radius:10px;cursor:pointer;padding:40px 43px 10px 12px;box-shadow:inset 0 0 0 1px #f1ca7959;background:linear-gradient(transparent,#070e14ed 90%),var(--chapter) center 42%/cover}
+ #historyList .hlBanner:after{content:"";position:absolute;right:17px;bottom:22px;width:11px;height:11px;border:solid var(--gold);border-width:0 2px 2px 0;transform:rotate(45deg)}
+ #historyList .hlBanner[aria-expanded=true]:after{transform:rotate(225deg)}
  #historyList .hlBanner small{display:flex;justify-content:space-between}
- #historyList .hlRoad{position:relative;margin:0 10px 10px 0;padding-left:34px}
+ #historyList .hlRoad{position:relative;margin:3px 0 10px -8px;padding-left:34px}
  #historyList .hlRoad:before{content:'';position:absolute;left:16px;inset-block:0;width:1px;background:#947946}
  #historyList details{position:relative;padding:3px 0;scroll-margin-top:50px}
  #historyList summary{list-style:none;position:relative;cursor:pointer;display:flex;align-items:center;gap:8px;
-  min-height:98px;padding:11px 10px;border-radius:9px;background:linear-gradient(90deg,#091017ed 0%,#08101abb 48%,#09101810 100%),var(--scene) center 40%/cover,#1c2931}
+  min-height:98px;padding:10px 10px 16px;border-radius:9px;background:linear-gradient(90deg,#091017ed 0%,#08101abb 48%,#09101810 100%),var(--scene) center 40%/cover,#1c2931}
  #historyList summary::-webkit-details-marker{display:none}
  #historyList summary:before{content:'';position:absolute;left:-22px;top:calc(50% - 4px);width:9px;height:9px;border-radius:50%;background:#070e14;border:1px solid var(--gold)}
  #historyList [data-held="yes"] summary:before{background:var(--gold)}
- #historyList summary>span{display:block;width:69%;text-shadow:0 1px 4px #000}
+ #historyList summary>span{display:block;flex:1;min-width:0;overflow-wrap:anywhere;text-shadow:0 1px 4px #000}
  #historyList summary small{color:var(--gold);font:600 12px/1.3 system-ui}
  #historyList summary strong{display:block;font:600 17px/1.15 Georgia,serif;margin-top:4px}
- #historyList summary:after{content:'⌄';position:absolute;bottom:4px;right:9px;color:white;text-shadow:0 1px 3px black}
+ #historyList summary:after{content:'⌄';position:absolute;bottom:2px;left:10px;color:white;text-shadow:0 1px 3px black}
  #historyList details[open] summary:after{content:'⌃'}
- #historyList summary img{width:min(18vw,76px);aspect-ratio:1;border-radius:50%;object-fit:contain;background:#17191d;margin-left:auto;box-shadow:0 1px 5px #0009}
+ #historyList summary>.hlCoin{flex:none;display:grid;place-items:center;width:clamp(62px,20vw,84px);aspect-ratio:1;border-radius:50%;background:#071018ed;box-shadow:0 2px 8px #0009;border:2px solid var(--gold);color:var(--gold);position:relative;font:700 12px system-ui}
+ #historyList .hlCoin img{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;object-fit:contain}
+ #historyList .hlCoin em{position:absolute;bottom:-8px;background:var(--gold);color:#10161b;text-shadow:none;font:700 11px system-ui;border-radius:10px;padding:1px 6px;white-space:nowrap}
+ #historyList summary>.hlMissing{border-style:dashed;align-content:center;gap:3px}
+ #historyList .hlMissing svg{width:24px;height:24px}
  #historyList .hlBody{padding:12px 6px 16px;overflow-wrap:anywhere}
  #historyList p{margin:0 0 8px}
  #historyList a,#historyList b{color:var(--gold)}
@@ -1464,21 +1470,23 @@ body{background:var(--hs-bg);}
  </div>
  {% for era in eras %}
  <section id="history-{{ era.id }}" class="era-{{ era.theme }}">
-  <div class="hlBanner" style="--chapter:url('{{ url_for('static',filename='human_story_art/' ~ era.theme ~ '.jpg') }}')">
-   <h2>{{ era.title }}</h2><small>{{ era.range }} <span>{{ era.completed }} / {{ era.total }}</span></small>
-  </div>
-  <div class="hlRoad">
+  <button type="button" class="hlBanner" aria-expanded="false" aria-controls="road-{{ era.id }}" style="--chapter:url('{{ url_for('static',filename='human_story_art/' ~ era.theme ~ '.jpg') }}')">
+   <span class="hlTitle">{{ era.title }}</span><small>{{ era.range }} <span>{{ era.completed }} / {{ era.total }}</span></small>
+  </button>
+  <div class="hlRoad" id="road-{{ era.id }}" hidden>
    <div class="hlWalker mtt-figure" aria-hidden="true"></div>
    {% for moment in era.moments %}
    {% set c=moment.coin %}
    {% set scene_file=origins_scene_files[loop.index0] if era.theme=='origins' else loop.index ~ '.jpg' %}
    <details data-held="{{ 'yes' if c else 'no' }}">
     <summary style="--scene:url('{{ url_for('static',filename='human_story_art/' ~ journey_scene_folders[era.theme] ~ '/' ~ scene_file) }}')">
-     <span><small>{{ moment.dates }} · {{ '✓ Owned' if c else 'Missing' }}</small><strong>{{ moment.title }}</strong></span>
+     <span><small>{{ moment.dates }}</small><strong>{{ moment.title }}</strong></span>
      {% if c %}
      {% set personal=c.personal_obverse_image or c.personal_reverse_image %}
      {% set photo=url_for('static',filename='uploads/coins/' ~ personal) if personal else c.obverse_image or c.reverse_image %}
-     {% if photo %}<img loading="lazy" src="{{ photo }}" alt="{{ c.name }}">{% endif %}
+     <span class="hlCoin">{% if photo %}<img loading="lazy" src="{{ photo }}" alt="{{ c.name }}">{% else %}✓{% endif %}<em>✓ Owned</em></span>
+     {% else %}
+     <span class="hlCoin hlMissing"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="7" stroke-dasharray="2 2"/><path d="M8 12h8"/></svg>Missing</span>
      {% endif %}
     </summary>
     <div class="hlBody">
@@ -2470,9 +2478,16 @@ body{background:var(--hs-bg);}
  const phone=matchMedia('(max-width:700px) and (pointer:coarse)');
  const mobile=document.getElementById('historyList');
  const sections=[...mobile.querySelectorAll('section')];
- const chooser=mobile.querySelector('select'),filters=[...mobile.querySelectorAll('button')];
+ const chooser=mobile.querySelector('select'),filters=[...mobile.querySelectorAll('.hlNav button')];
  const roads=sections.map((section,i)=>{
    const road=section.querySelector('.hlRoad'),walker=road.querySelector('.hlWalker');
+   const banner=section.querySelector('.hlBanner');
+   function expand(show){
+     road.hidden=!show;
+     banner.setAttribute('aria-expanded',String(show));
+     schedule();
+   }
+   banner.onclick=()=>expand(road.hidden);
    const rows=[...road.querySelectorAll('details')];
    const original=document.getElementById(section.id.replace('history-','era-'));
    const slots=original.querySelectorAll('.c1-moment');
@@ -2485,7 +2500,7 @@ body{background:var(--hs-bg);}
        schedule();
      });
    });
-   return {road,walker,rows,index:-1,source:states.find(s=>s.era===original)};
+   return {expand,road,walker,rows,index:-1,source:states.find(s=>s.era===original)};
  });
  function updateMobile(){
    const focus=innerHeight*.44;
@@ -2493,7 +2508,9 @@ body{background:var(--hs-bg);}
    sections.forEach((section,i)=>{
      if(section.hidden)return;
      if(section.getBoundingClientRect().top<=85)active=i;
-     const card=roads[i],rect=card.road.getBoundingClientRect();
+     const card=roads[i];
+     if(card.road.hidden)return;
+     const rect=card.road.getBoundingClientRect();
      if(!card.source||rect.bottom<0||rect.top>innerHeight)return;
      const y=Math.max(22,Math.min(rect.height-22,focus-rect.top));
      card.walker.style.top=y+'px';
@@ -2506,7 +2523,8 @@ body{background:var(--hs-bg);}
    });
    if(active>=0&&document.activeElement!==chooser)chooser.selectedIndex=active;
  }
- function jump(i){
+ function jump(i,open=true){
+   if(open)roads[i]?.expand(true);
    sections[i]?.scrollIntoView({block:'start'});
    chooser.blur();
    schedule();
@@ -2521,7 +2539,7 @@ body{background:var(--hs-bg);}
    });
    const first=sections.findIndex(s=>!s.hidden);
    document.getElementById('hlEmpty').hidden=first>=0;
-   if(first>=0)jump(sections[current]?.hidden===false?current:first);
+   if(first>=0)jump(sections[current]?.hidden===false?current:first,false);
  });
  function openHash(){
    if(!phone.matches)return;
