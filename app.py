@@ -2355,7 +2355,7 @@ def _ww2_slot_matches(coin_set, all_coins=None, selections=None):
 
 # --- SETS FEATURE ROUTES ---
 
-# Cache only numeric progress, never ORM objects or session-specific HTML.
+# Cache only counts and unfilled slot labels, never ORM objects or session-specific HTML.
 _set_progress_cache = {}
 _set_progress_lock = RLock()
 _set_progress_generation = 0
@@ -2379,6 +2379,22 @@ def _cached_set_counts(coin_set, coins, selections, scope):
     else:
         matches = _match_set_requirements(coin_set, coins, selections.get((coin_set.id, "requirement"), []))
     result = (sum(1 for item in matches if item["coin"] is not None), len(matches))
+    if scope == "sets":
+        missing = []
+        for item in matches:
+            if item["coin"] is not None:
+                continue
+            if "slot" in item:
+                slot = item["slot"]
+                missing.append(f"{slot.country_label} · {slot.year}")
+            else:
+                req = item["requirement"]
+                label = req.label
+                start, end = req.year_start, req.year_end
+                if start is not None and str(start) not in label:
+                    label += f" · {start}" if end in (None, start) else f" · {start}–{end}"
+                missing.append(label)
+        result += (tuple(missing),)
     with _set_progress_lock:
         if generation == _set_progress_generation:
             _set_progress_cache[key] = (time.monotonic(), result)
@@ -2411,13 +2427,15 @@ def sets():
         completed = 0
         total = 0
 
+        missing = ()
         if coin_set.ww2_slots or coin_set.requirements:
-            completed, total = _cached_set_counts(coin_set, all_coins, selections_by_set, "sets")
+            completed, total, missing = _cached_set_counts(coin_set, all_coins, selections_by_set, "sets")
         else:
             total = len(coin_set.coins)
             completed = total
 
         set_progress[coin_set.id] = {
+            "missing": missing,
             "completed": completed,
             "total": total,
             "percent": round((completed / total * 100) if total else 0),
