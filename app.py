@@ -1571,19 +1571,23 @@ def coins():
     complete_collection = Coin.query.all()
     all_coins = list(complete_collection)
 
-    if search:
-        needle = search.casefold()
-        all_coins = [
-            coin for coin in all_coins
-            if needle in " ".join([
-                coin.name or "",
-                coin.country or "",
-                coin.mint or "",
-                coin.mint_mark or "",
-                coin.denomination or "",
-                coin.material or "",
-            ]).casefold()
-        ]
+    # Keep searches local. A catalogue ID must match the whole number.
+    catalog_match = re.fullmatch(r"n\s*#\s*(\d+)", search, re.I)
+    terms = search.casefold().split()
+
+    def matches_search(item, *fields):
+        text = " ".join(str(value) for value in (
+            item.name, item.country, item.denomination, item.year,
+            item.date_start_year, item.date_end_year, *fields
+        ) if value is not None).casefold()
+        return all(term in text for term in terms)
+
+    if catalog_match:
+        all_coins = [c for c in all_coins if str(c.numista_type_id) == catalog_match[1]]
+    elif terms:
+        all_coins = [c for c in all_coins if matches_search(
+            c, c.mint, c.mint_mark, c.material
+        )]
 
     if country:
         all_coins = [
@@ -1684,12 +1688,14 @@ def coins():
     _, estimated_value = collection_values(complete_collection, complete_banknotes, Artifact.query.all())
     years = sorted(set(years) | {n.year for n in complete_banknotes if n.year is not None}, reverse=True)
     all_banknotes = list(complete_banknotes)
-    if search:
-        needle = search.casefold()
-        all_banknotes = [n for n in all_banknotes if needle in " ".join(
-            [n.name or "", n.country or "", n.denomination or "", n.currency or "",
-             n.issuing_authority or "", n.catalog_number or ""]
-        ).casefold()]
+    if catalog_match:
+        from banknote_feature import banknote_reference_id
+        all_banknotes = [n for n in all_banknotes
+                         if str(banknote_reference_id(n)) == catalog_match[1]]
+    elif terms:
+        all_banknotes = [n for n in all_banknotes if matches_search(
+            n, n.currency, n.issuing_authority, n.catalog_number
+        )]
     if country:
         all_banknotes = [n for n in all_banknotes if n.country == country]
     if year:
@@ -7382,4 +7388,5 @@ if __name__ == "__main__":
     with app.app_context():
         db.create_all()
     app.run(debug=False)
+
 

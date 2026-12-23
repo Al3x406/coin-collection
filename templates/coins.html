@@ -1,656 +1,114 @@
 {% extends "base.html" %}
-
+{% block title %}Collection · My Coin Collection{% endblock %}
 {% block content %}
-
 <style>
-.private-collection-joke{font-size:.88rem!important;line-height:1.2}
-.private-value-mask{cursor:default!important}
-</style>
-
-
-<style>
-.direct-collection-value-link{
-    color:inherit !important;
-    text-decoration:none !important;
-    cursor:pointer;
-    transition:border-color .18s ease, box-shadow .18s ease;
+body {background:white;color:#18191b}
+body .navbar.bg-dark {background:#18191b!important}
+.navbar-brand {font: bold 1.2rem Georgia,serif}
+.navbar .nav-link {color:#eee}
+main.container {max-width:1320px;padding:20px clamp(12px,3vw,32px)!important}
+main a {color:inherit;text-decoration:none}
+main button,main select {border:0;background:white;color:inherit;min-height:42px}
+main :focus-visible {outline:3px solid #526b91;outline-offset:2px}
+main svg {width:21px;height:21px;flex:none}
+.lineup {display:flex;align-items:center;justify-content:space-between;gap:8px}
+h1 {font:bold clamp(2.2rem,7vw,3rem)/1.1 Georgia,serif;letter-spacing:-.03em;margin:0}
+.solid {background:#191a1c;color:white;font-weight:600;padding:9px 17px;border-radius:8px}
+.metrics {display:flex;justify-content:space-around;margin:18px 0;text-align:center;font-size:.9rem;color:#404247}
+.metrics strong {display:block;font-size:clamp(1.1rem,4.8vw,1.42rem);line-height:1.3;color:#141517;letter-spacing:-.02em}
+.lookup {display:flex;border:1px solid #aaaeb4;border-radius:9px;overflow:hidden}
+.lookup:focus-within {box-shadow:0 0 0 2px #555}
+.lookup input {border:none;min-width:0;flex:1;font-size:16px;outline:none;padding:9px 12px 9px 0}
+.lookup button {width:44px}
+#bar {position:sticky;top:0;background:#fff;z-index:5;padding:8px 0;gap:3px;font-weight:600;margin-bottom:7px;border-bottom:1px solid #e6e7e9}
+#bar button {font-weight:600;padding:0 5px}
+#bar select {font-weight:600;appearance:none;padding:0 4px;text-align:center;max-width:26vw}
+#sortBy {width:6.4em}
+#jump {width:4em}
+#views {display:flex;border:1px solid #bbb;border-radius:8px;overflow:hidden}
+#views button {width:42px;min-height:38px;display:grid;place-items:center}
+#views [aria-pressed=true] {background:#18191b;color:white}
+#filters {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr));gap:10px;padding:8px 0 18px}
+#filters select {width:100%;border:1px solid #a9adb2;border-radius:7px;padding:0 9px;font-size:16px}
+#filters[hidden] {display:none}
+#matches {font-size:.92rem;color:#48494b;margin:8px 0 14px}
+#matches a {text-decoration:underline}
+#gallery {display:grid;grid-template-columns:repeat(auto-fill,minmax(214px,1fr));gap:24px 18px}
+.record {min-width:0;scroll-margin-top:75px;content-visibility:auto;contain-intrinsic-size:auto 290px}
+.picture {position:relative;display:grid;place-items:center;width:100%;aspect-ratio:1;background:#f4f5f6;border:1px solid #e5e6e8;border-radius:12px;overflow:hidden;color:#57595e;padding:0}
+.picture img {position:absolute;width:94%;height:94%;object-fit:contain;inset:3%}
+.coin img {border-radius:50%}
+.flip {position:absolute;bottom:4px;right:4px;background:#ffffffec;border-radius:50%;color:#16171a;display:grid;place-items:center;width:30px;height:30px}
+.caption {display:block;padding:7px 3px 0;overflow-wrap:anywhere;line-height:1.3}
+.caption strong {font:bold 1.16rem/1.15 Georgia,serif;display:block}
+.caption:hover strong {text-decoration:underline}
+.meta {display:block;font-size:.91rem;color:#43464c;margin-top:3px}
+.long,.spec,.amount {display:none}
+#gallery.list {display:block}
+.list .record {display:flex;align-items:center;gap:13px;border-bottom:1px solid #ddd;padding:10px 0;contain-intrinsic-size:auto 110px}
+.list .picture {flex:0 0 86px;width:86px}
+.list .caption {flex:1;display:grid;grid-template-columns:2fr 1fr auto;align-items:center;gap:12px;padding:0}
+.list .short {display:none}
+.list .long,.list .amount,.list .spec {display:block}
+.list .amount {text-align:right;font-variant-numeric:tabular-nums}
+.list .spec,.list small {font-size:.85rem;color:#51545a}
+.list small {display:block}
+@media(max-width:991px){
+.navbar .navbar-nav:not(.expanded){display:none}
+.navbar .navbar-nav {width:100%}
 }
-.direct-collection-value-link:hover{
-    color:inherit !important;
-    text-decoration:none !important;
-    border-color:rgba(216,173,88,.55) !important;
-    box-shadow:0 0 0 1px rgba(216,173,88,.12);
+@media(max-width:700px){
+#gallery {grid-template-columns:repeat(2,minmax(0,1fr));gap:17px 12px}
+.record {contain-intrinsic-size:auto calc(47vw + 60px)}
+.list .caption {grid-template-columns:minmax(0,1fr) auto;gap:4px 8px}
+.list .spec {grid-row:2}
+.list .amount {grid-area:1/2/3/3;font-size:.88rem}
+.list .record {gap:9px}
+.list .caption strong {font-size:1rem}
+#bar {font-size:.92rem}
+#bar select {font-size:16px}
 }
+@media(max-width:375px){ #views button {width:36px} #bar svg {width:17px} #bar button {padding:0 2px} #sortBy {width:5em} #jump {width:3.5em}}
 </style>
-
-<style>
-    html, body {
-        background: #07090a !important;
-        color: #f7f0df;
-    }
-
-    body::before {
-        content: "";
-        position: fixed;
-        inset: 0;
-        z-index: -1;
-        background:
-            radial-gradient(circle at 50% -10%, rgba(202,157,74,.07), transparent 36rem),
-            linear-gradient(180deg, #090b0c 0%, #07090a 55%, #060708 100%);
-    }
-
-    .collection-shell {
-        --collection-bg: rgba(8, 13, 16, 0.96);
-        --collection-panel: rgba(14, 21, 25, 0.95);
-        --collection-panel-soft: rgba(21, 29, 33, 0.92);
-        --collection-border: rgba(202, 157, 74, 0.42);
-        --collection-gold: #d8ad58;
-        --collection-gold-bright: #f2cc78;
-        --collection-text: #f7f0df;
-        --collection-muted: #aeb7ba;
-        color: var(--collection-text);
-        padding: 0 1rem 3rem;
-
-        /* Center the entire collection page in the browser viewport,
-           even though base.html already places content inside a Bootstrap container. */
-        position: relative;
-        left: 50%;
-        transform: translateX(-50%);
-        width: min(1520px, calc(100vw - 40px));
-        max-width: none;
-        margin: 0;
-    }
-
-    .collection-hero {
-        position: relative;
-        overflow: hidden;
-        border: 1px solid var(--collection-border);
-        border-radius: 18px;
-        padding: 1.15rem 1.35rem;
-        margin-bottom: 1rem;
-        background:
-            linear-gradient(90deg, rgba(8,13,16,.98) 0%, rgba(8,13,16,.94) 55%, rgba(8,13,16,.72) 100%),
-            radial-gradient(circle at 84% 30%, rgba(216,173,88,.18), transparent 26%),
-            var(--collection-bg);
-        box-shadow: 0 18px 55px rgba(0, 0, 0, 0.25);
-    }
-
-    .collection-hero h1 {
-        margin: 0;
-        color: var(--collection-gold-bright);
-        font-family: Georgia, "Times New Roman", serif;
-        font-size: clamp(2rem, 4vw, 3.15rem);
-        line-height: 1;
-    }
-
-    .collection-hero p {
-        margin: .55rem 0 0;
-        color: var(--collection-muted);
-    }
-
-    .collection-hero-quote {
-        color: var(--collection-gold);
-        font-family: Georgia, "Times New Roman", serif;
-        font-style: italic;
-        text-align: right;
-        opacity: .9;
-    }
-
-    .collection-add-button {
-        border: 1px solid #e2bc69;
-        background: linear-gradient(180deg, #f0ce82, #c9963b);
-        color: #17120a;
-        font-weight: 700;
-        border-radius: 9px;
-        padding: .68rem 1rem;
-        text-decoration: none;
-        white-space: nowrap;
-    }
-
-    .collection-add-button:hover {
-        color: #000;
-        filter: brightness(1.05);
-    }
-
-    .collection-stat-grid {
-        display: grid;
-        grid-template-columns: repeat(5, minmax(0, 1fr));
-        gap: .8rem;
-        margin-bottom: 1rem;
-    }
-
-    .collection-stat {
-        min-height: 76px;
-        background: linear-gradient(145deg, rgba(18,26,30,.98), rgba(9,15,18,.98));
-        border: 1px solid rgba(255,255,255,.09);
-        border-radius: 12px;
-        padding: .75rem .9rem;
-        display: flex;
-        align-items: center;
-        gap: .85rem;
-    }
-
-    .collection-stat-icon {
-        width: 42px;
-        height: 42px;
-        flex: 0 0 42px;
-        display: grid;
-        place-items: center;
-        border-radius: 50%;
-        border: 1px solid var(--collection-border);
-        color: var(--collection-gold-bright);
-        font-size: 1.25rem;
-    }
-
-    .collection-stat-value {
-        color: #fff;
-        font-weight: 700;
-        font-size: 1.2rem;
-        line-height: 1.05;
-    }
-
-    .collection-stat-label {
-        margin-top: .2rem;
-        color: var(--collection-muted);
-        font-size: .78rem;
-    }
-
-    .collection-controls {
-        padding: .8rem .9rem;
-        border: 1px solid rgba(255,255,255,.08);
-        border-radius: 14px;
-        background: var(--collection-panel);
-        margin-bottom: 1rem;
-    }
-
-    .collection-filter-grid {
-        display: grid;
-        grid-template-columns: minmax(320px, 1.8fr) repeat(3, minmax(160px, .8fr));
-        gap: .65rem;
-    }
-
-    .collection-controls input,
-    .collection-controls select {
-        width: 100%;
-        border-radius: 8px;
-        border: 1px solid rgba(216,173,88,.28);
-        background: #0c1215;
-        color: var(--collection-text);
-        padding: .65rem .75rem;
-        outline: none;
-    }
-
-    .collection-controls input:focus,
-    .collection-controls select:focus {
-        border-color: var(--collection-gold);
-        box-shadow: 0 0 0 2px rgba(216,173,88,.12);
-    }
-
-    .collection-control-bottom {
-        margin-top: .55rem;
-        display: flex;
-        gap: .65rem;
-        align-items: center;
-        justify-content: space-between;
-        flex-wrap: wrap;
-    }
-
-    .collection-sort-group {
-        display: flex;
-        gap: .55rem;
-        align-items: center;
-        flex-wrap: wrap;
-    }
-
-    @media (min-width: 921px) {
-        .collection-control-bottom {
-            flex-wrap: nowrap;
-        }
-
-        .collection-sort-group {
-            flex-wrap: nowrap;
-            flex: 1;
-        }
-
-        .collection-sort-group select {
-            width: auto;
-            min-width: 180px;
-        }
-
-        .collection-result-note {
-            margin-top: .5rem;
-        }
-    }
-
-    .collection-sort-label {
-        color: var(--collection-gold);
-        font-size: .9rem;
-    }
-
-    .collection-apply,
-    .collection-reset {
-        border-radius: 8px;
-        padding: .58rem .8rem;
-        text-decoration: none;
-        font-weight: 600;
-    }
-
-    .collection-apply {
-        border: 1px solid var(--collection-gold);
-        color: #17120a;
-        background: var(--collection-gold-bright);
-    }
-
-    .collection-reset {
-        border: 1px solid rgba(255,255,255,.16);
-        color: var(--collection-text);
-        background: #11191d;
-    }
-
-    .collection-view-toggle {
-        display: inline-flex;
-        border: 1px solid rgba(216,173,88,.35);
-        border-radius: 9px;
-        overflow: hidden;
-    }
-
-    .collection-view-toggle button {
-        border: 0;
-        background: #11191d;
-        color: var(--collection-muted);
-        padding: .6rem .9rem;
-        min-width: 108px;
-    }
-
-    .collection-view-toggle button.active {
-        background: linear-gradient(180deg, #ebc975, #c99538);
-        color: #17120a;
-        font-weight: 700;
-    }
-
-    .collection-result-note {
-        margin: .75rem 0 0;
-        color: var(--collection-muted);
-        font-size: .85rem;
-    }
-
-    .collection-grid {
-        display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: .9rem;
-    }
-
-    .coin-card {
-        overflow: hidden;
-        border-radius: 14px;
-        border: 1px solid var(--collection-border);
-        background:
-            radial-gradient(circle at 50% 15%, rgba(216,173,88,.09), transparent 38%),
-            linear-gradient(165deg, #121a1e, #090e11);
-        box-shadow: 0 12px 30px rgba(0,0,0,.20);
-        transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease;
-    }
-
-    .coin-card:hover {
-        transform: translateY(-3px);
-        border-color: rgba(242,204,120,.78);
-        box-shadow: 0 17px 34px rgba(0,0,0,.3);
-    }
-
-    .coin-card-link {
-        color: inherit;
-        text-decoration: none;
-        display: block;
-        height: 100%;
-    }
-
-    .coin-card-image-wrap {
-        aspect-ratio: 1 / 1;
-        display: grid;
-        place-items: center;
-        padding: .75rem .75rem .25rem;
-        background:
-            radial-gradient(circle at center, rgba(255,255,255,.04), transparent 55%);
-    }
-
-    .coin-card-image {
-        width: min(96%, 280px);
-        height: min(96%, 280px);
-        object-fit: contain;
-        filter: drop-shadow(0 8px 13px rgba(0,0,0,.45));
-    }
-
-    .coin-card-no-image {
-        width: 150px;
-        height: 150px;
-        display: grid;
-        place-items: center;
-        border-radius: 50%;
-        border: 1px dashed rgba(216,173,88,.35);
-        color: rgba(242,204,120,.7);
-        font-size: 3rem;
-        background: rgba(0,0,0,.22);
-    }
-
-    .coin-card-body {
-        padding: .7rem .85rem .9rem;
-    }
-
-    .coin-card-title {
-        margin: 0;
-        color: var(--collection-gold-bright);
-        font-size: 1.02rem;
-        font-weight: 700;
-    }
-
-    .coin-card-subtitle {
-        color: #f3f4f1;
-        font-size: .9rem;
-        margin-top: .15rem;
-    }
-
-    .coin-card-mint {
-        color: var(--collection-muted);
-        font-size: .82rem;
-        min-height: 1.2rem;
-        margin-top: .15rem;
-    }
-
-    .coin-card-tags {
-        display: flex;
-        flex-wrap: wrap;
-        gap: .35rem;
-        margin: .55rem 0;
-    }
-
-    .coin-tag {
-        border: 1px solid rgba(255,255,255,.14);
-        background: rgba(255,255,255,.07);
-        color: #ddd;
-        border-radius: 999px;
-        padding: .18rem .42rem;
-        font-size: .7rem;
-    }
-
-    .coin-card-data {
-        display: grid;
-        gap: .2rem;
-        font-size: .82rem;
-        color: #e8e8e8;
-    }
-
-    .coin-card-value {
-        color: var(--collection-gold-bright);
-        font-weight: 700;
-    }
-
-    .collection-table-shell {
-        overflow-x: auto;
-        border: 1px solid rgba(255,255,255,.09);
-        border-radius: 13px;
-        background: #0b1114;
-    }
-
-    .collection-table {
-        margin: 0;
-        width: 100%;
-        color: #e9ecef;
-        border-collapse: collapse;
-        min-width: 980px;
-    }
-
-    .collection-table,
-    .collection-table thead,
-    .collection-table tbody,
-    .collection-table tr,
-    .collection-table th,
-    .collection-table td {
-        --bs-table-bg: transparent !important;
-        --bs-table-color: #e9ecef !important;
-    }
-
-    .collection-table th {
-        background: #172126;
-        color: #f6eddc;
-        font-size: .78rem;
-        font-weight: 700;
-        padding: .72rem .7rem;
-        border-bottom: 1px solid rgba(216,173,88,.22);
-        white-space: nowrap;
-    }
-
-    .collection-table td {
-        padding: .65rem .7rem;
-        border-bottom: 1px solid rgba(255,255,255,.065);
-        font-size: .84rem;
-        vertical-align: middle;
-        color: #e9ecef !important;
-        background: #0b1114 !important;
-    }
-
-    .collection-table tbody tr {
-        transition: background .12s ease;
-        cursor: pointer;
-        background: #0b1114 !important;
-    }
-
-    .collection-table tbody tr:nth-child(even) td {
-        background: #0d1417 !important;
-    }
-
-    .collection-table tbody tr:hover td {
-        background: #151b1d !important;
-    }
-
-    .collection-table tbody tr:last-child td {
-        border-bottom: 0;
-    }
-
-    .banknote-rectangle-preview { border-radius: 5px !important; aspect-ratio: 1.8 / 1; object-fit: contain; background: #0a0e10; }
-
-    .collection-table-photo {
-        width: 42px;
-        height: 42px;
-        object-fit: contain;
-        border-radius: 50%;
-        background: #0a0e10;
-    }
-
-    .collection-table-name {
-        color: var(--collection-gold-bright);
-        font-weight: 700;
-    }
-
-    .collection-table-action {
-        display: inline-block;
-        border: 1px solid rgba(216,173,88,.35);
-        color: var(--collection-gold-bright);
-        border-radius: 7px;
-        padding: .35rem .55rem;
-        text-decoration: none;
-        white-space: nowrap;
-    }
-
-    .collection-empty {
-        border: 1px dashed rgba(216,173,88,.35);
-        border-radius: 14px;
-        background: rgba(11,17,20,.85);
-        padding: 3rem 1rem;
-        text-align: center;
-        color: var(--collection-muted);
-    }
-
-    .collection-empty strong {
-        display: block;
-        color: var(--collection-gold-bright);
-        font-size: 1.2rem;
-        margin-bottom: .35rem;
-    }
-
-    [hidden] {
-        display: none !important;
-    }
-
-    @media (max-width: 1500px) {
-        .collection-grid {
-            grid-template-columns: repeat(4, minmax(0, 1fr));
-        }
-    }
-
-    @media (max-width: 1180px) {
-        .collection-grid {
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-        }
-    }
-
-    @media (max-width: 920px) {
-        .collection-stat-grid {
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-        }
-
-        .collection-filter-grid {
-            grid-template-columns: 1fr 1fr;
-        }
-
-        .collection-shell {
-            left: 50%;
-            transform: translateX(-50%);
-            width: calc(100vw - 20px);
-            padding-left: .5rem;
-            padding-right: .5rem;
-        }
-
-        .collection-grid {
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-        }
-
-        .collection-hero-quote {
-            display: none;
-        }
-    }
-
-    @media (max-width: 620px) {
-        .collection-hero {
-            padding: 1.1rem;
-        }
-
-        .collection-stat-grid,
-        .collection-filter-grid,
-        .collection-grid {
-            grid-template-columns: 1fr;
-        }
-
-        .collection-control-bottom {
-            align-items: stretch;
-        }
-
-        .collection-sort-group {
-            width: 100%;
-        }
-
-        .collection-sort-group select {
-            flex: 1;
-        }
-
-        .collection-view-toggle {
-            width: 100%;
-        }
-
-        .collection-view-toggle button {
-            flex: 1;
-        }
-    }
-</style>
-
-<div class="collection-shell">
-
-    <section class="collection-hero">
-        <div class="d-flex align-items-start justify-content-between gap-3 flex-wrap">
-            <div>
-                <h1>My Collection</h1>
-                <p>A personal record of your coins and banknotes.</p>
-            </div>
-
-            <div class="d-flex align-items-center gap-4">
-                <div class="collection-hero-quote d-none d-lg-block">
-                    “Small pieces of history, a lifetime of stories.”
-                </div>
-
-                {% if is_owner %}
-                <a class="collection-add-button" href="{{ url_for('add_coin') }}">
-                    + Add Currency
-                </a>
-                {% endif %}
-            </div>
-        </div>
-    </section>
-
-    <section class="collection-stat-grid">
-        <div class="collection-stat">
-            <div class="collection-stat-icon">◉</div>
-            <div>
-                <div class="collection-stat-value">{{ collection_stats.total_coins }}</div>
-                <div class="collection-stat-label">Coins</div>
-            </div>
-        </div>
-
-        <div class="collection-stat">
-            <div class="collection-stat-icon">◍</div>
-            <div>
-                <div class="collection-stat-value">{{ collection_stats.countries }}</div>
-                <div class="collection-stat-label">Countries / Issuers</div>
-            </div>
-        </div>
-
-        <div class="collection-stat">
-            <div class="collection-stat-icon">▣</div>
-            <div>
-                <div class="collection-stat-value">{{ collection_stats.unique_types }}</div>
-                <div class="collection-stat-label">Coin Types</div>
-            </div>
-        </div>
-
-        <!-- PRIVATE COLLECTION VALUE - COLLECTION -->
-{% if is_owner %}
-<a class="collection-stat direct-collection-value-link"
-   href="{{ url_for('collection_value') }}"
-   title="Open Collection Value">
-    <div class="collection-stat-icon">$</div>
-    <div>
-        <div class="collection-stat-value">${{ "{:,.2f}".format(collection_stats.estimated_value) }}</div>
-        <div class="collection-stat-label">Estimated Total Value</div>
-    </div>
-</a>
-{% else %}
-<div class="collection-stat private-value-mask" title="For Al's Eyes Only">
-    <div class="collection-stat-icon">$</div>
-    <div>
-        <div class="collection-stat-value private-collection-joke">A whole bunch of money</div>
-        <div class="collection-stat-label">For Al's Eyes Only</div>
-    </div>
+<div class="lineup">
+ <h1>Collection</h1>
+ {% if is_owner %}<a class="solid" href="{{ url_for('add_coin') }}">+ Add</a>{% endif %}
 </div>
-{% endif %}
-    </section>
-
-    <form class="collection-controls" method="get" action="{{ url_for('coins') }}">
-        <div class="d-flex align-items-center gap-2 flex-wrap mb-3">
-            <label for="currencyType" class="collection-sort-label mb-0">Show</label>
-            <select id="currencyType" name="type" style="width:auto;min-width:180px" onchange="this.form.submit()">
+<div class="metrics">
+ <div><strong>{{ "{:,}".format(collection_stats.total_coins) }}</strong>Coins</div>
+ <div><strong>{{ collection_stats.countries }}</strong>Issuers</div>
+ {% if is_owner %}<a href="{{ url_for('collection_value') }}"><strong>${{ "{:,.2f}".format(collection_stats.estimated_value) }}</strong>Total value</a>
+ {% else %}<div><strong>{{ collection_stats.unique_types }}</strong>Coin types</div>{% endif %}
+</div>
+{% set filtered = country or year or mint or reference_image or currency_type != 'all' %}
+<form id="catalog" method="get" action="{{ url_for('coins') }}">
+ <div class="lookup">
+  <button aria-label="Search" type="submit"><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 7 7"/></svg></button>
+  <input type="search" name="search" value="{{ search }}" aria-label="Search coins and banknotes by name, year, issuer or N#" placeholder="Search coins or N#" enterkeyhint="search">
+ </div>
+</form>
+<div id="bar" class="lineup">
+ <button id="toggle" type="button" aria-expanded="false" aria-controls="filters"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 6h4m4 0h12M2 17h12m4 0h4"/><circle cx="8" cy="6" r="2"/><circle cx="16" cy="17" r="2"/></svg> Filters</button>
+ <input form="catalog" type="hidden" name="order" value="{{ order }}">
+ <select id="sortBy" form="catalog" name="sort" aria-label="Sort by and direction">
+ {% for code,label in [('age','Year'),('alphabet','Name'),('value','Value'),('mintage','Mintage')] %}
+ {% for direction,arrow in [('desc','↓'),('asc','↑')] %}
+ <option value="{{ code }}" data-direction="{{ direction }}" {% if sort_by==code and order==direction %}selected{% endif %}>{{ label }} {{ arrow }}</option>
+ {% endfor %}{% endfor %}
+ </select>
+ {% if sort_by=='age' and currency_entries %}<select id="jump" aria-label="Jump to year"><option value="">Jump ▾</option></select>{% endif %}
+ <div id="views">
+  <button type="button" aria-label="Grid view" aria-pressed="true"><svg viewBox="0 0 20 20" fill="currentColor"><path d="M2 2h7v7H2zM11 2h7v7h-7zM2 11h7v7H2zM11 11h7v7h-7z"/></svg></button>
+  <button type="button" aria-label="List view" aria-pressed="false"><svg viewBox="0 0 20 20" stroke="currentColor" stroke-width="2"><path d="M2 4h16M2 10h16M2 16h16"/></svg></button>
+ </div>
+</div>
+<div id="filters" hidden>
+             <select form="catalog" id="currencyType" name="type" aria-label="Currency type">
                 <option value="all" {% if currency_type == 'all' %}selected{% endif %}>All Currency</option>
                 <option value="coin" {% if currency_type == 'coin' %}selected{% endif %}>Coins</option>
                 <option value="banknote" {% if currency_type == 'banknote' %}selected{% endif %}>Banknotes</option>
             </select>
-        </div>
-        <div class="collection-filter-grid">
-            <input
-                type="search"
-                name="search"
-                value="{{ search }}"
-                placeholder="Search your collection..."
-                aria-label="Search your collection"
-            >
-
-            <select name="country" aria-label="Filter by country">
+            <select form="catalog" name="country" aria-label="Filter by country">
                 <option value="">All Countries</option>
                 {% for item in filter_countries %}
                 <option value="{{ item }}" {% if country == item %}selected{% endif %}>
@@ -659,7 +117,7 @@
                 {% endfor %}
             </select>
 
-            <select name="year" aria-label="Filter by year">
+            <select form="catalog" name="year" aria-label="Filter by year">
                 <option value="">All Years</option>
                 {% for item in filter_years %}
                 <option value="{{ item }}" {% if year|string == item|string %}selected{% endif %}>
@@ -668,7 +126,7 @@
                 {% endfor %}
             </select>
 
-            <select name="mint" aria-label="Filter by mint">
+            <select form="catalog" name="mint" aria-label="Filter by mint">
                 <option value="">All Mints</option>
                 {% for item in filter_mints %}
                 <option value="{{ item }}" {% if mint == item %}selected{% endif %}>
@@ -677,7 +135,7 @@
                 {% endfor %}
             </select>
 
-            <select name="reference_image" aria-label="Filter by catalogue reference image">
+            <select form="catalog" name="reference_image" aria-label="Filter by catalogue reference image">
                 <option value="">All Reference Images</option>
                 <option value="has" {% if reference_image == "has" %}selected{% endif %}>
                     Has Reference Image
@@ -686,435 +144,123 @@
                     Missing Reference Image
                 </option>
             </select>
-        </div>
-
-        <div class="collection-control-bottom">
-            <div class="collection-sort-group">
-                <span class="collection-sort-label">Sort by:</span>
-
-                <select name="sort" aria-label="Sort collection">
-                    <option value="alphabet" {% if sort_by == "alphabet" %}selected{% endif %}>
-                        Name
-                    </option>
-                    <option value="age" {% if sort_by == "age" %}selected{% endif %}>
-                        Year
-                    </option>
-                    <option value="mintage" {% if sort_by == "mintage" %}selected{% endif %}>
-                        Mintage
-                    </option>
-                    <option value="value" {% if sort_by == "value" %}selected{% endif %}>
-                        Estimated Value
-                    </option>
-                </select>
-
-                <select name="order" aria-label="Sort direction">
-                    <option value="asc" {% if order == "asc" %}selected{% endif %}>
-                        Ascending
-                    </option>
-                    <option value="desc" {% if order == "desc" %}selected{% endif %}>
-                        Descending
-                    </option>
-                </select>
-
-                <button type="submit" class="collection-apply">
-                    Apply
-                </button>
-
-                {% if search or country or year or mint or reference_image %}
-                <a class="collection-reset" href="{{ url_for('coins') }}">
-                    Clear
-                </a>
-                {% endif %}
-            </div>
-
-            <div class="collection-view-toggle" aria-label="Choose collection view">
-                <button type="button" id="gridViewButton" class="active">
-                    ▦ Grid View
-                </button>
-                <button type="button" id="tableViewButton">
-                    ▤ Table View
-                </button>
-            </div>
-        </div>
-
-        <div class="collection-result-note">
-            <span id="collectionCount" data-total="{{ collection_stats.displayed_records }}">Showing {{ page_start }}–{{ page_end }} of {{ collection_stats.displayed_records }} records.</span>
-        </div>
-    </form>
-
-    {% if sort_by == "age" and (coins or banknotes) %}
-    <style>
-    #yearNavigator {position:sticky;top:env(safe-area-inset-top, 0px);z-index:20;background:#141919;border:1px solid #55503b;border-radius:10px;padding:8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0;color:#e6c477}
-    #yearNavigator select {max-width:130px;color:inherit;background:#202525;border:1px solid #55503b;border-radius:6px;padding:5px}
-    #yearRail {position:fixed;right:4px;top:50%;transform:translateY(-50%);z-index:21;background:#141919ee;border:1px solid #55503b;border-radius:12px;display:flex;flex-direction:column;padding:4px;gap:1px;max-height:70dvh;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
-    #yearRail button {background:transparent;color:#e6c477;border:0;font-size:11px;padding:4px 5px;flex-shrink:0;min-height:24px;touch-action:manipulation}
-    @media(max-width:600px){ #yearRail{right:1px} #collectionGrid,#collectionTable{margin-right:0}}
-    </style>
-    <div id="yearRail" aria-label="Jump to era"></div>
-    <select id="jumpYear" hidden aria-hidden="true">{% for y in filter_years %}<option value="{{ y }}">{{ y }}</option>{% endfor %}</select>
-    {% endif %}
-    {% if coins or banknotes %}
-
-    <div id="collectionEarlier" style="text-align:center;margin:12px 0">
-    {% if page > 1 %}<a id="collectionPrevious" class="collection-table-action" href="{{ url_for('coins', page=page-1, **page_args) }}">Load previous items</a>{% endif %}
-    </div>
-    <template id="gridTemplate">
-    <section id="collectionGrid" class="collection-grid">
-        {% for kind, item in currency_entries %}
-        {% if kind == "coin" %}
-        {% set coin = item %}
-        <article class="coin-card" data-year="{{ item.year if item.year is not none else (item.date_start_year if item.date_start_year is not none else '') }}">
-            <a class="coin-card-link" href="{{ url_for('coin_detail', coin_id=coin.id) }}">
-                <div class="coin-card-image-wrap">
-
-                    {% if coin.personal_obverse_image %}
-                    <img
-                        class="coin-card-image"
-                        src="{{ url_for('static', filename='uploads/coins/' ~ coin.personal_obverse_image) }}"
-                        alt="{{ coin.name }} obverse"
-                        loading="lazy"
-                    >
-
-                    {% elif coin.personal_reverse_image %}
-                    <img
-                        class="coin-card-image"
-                        src="{{ url_for('static', filename='uploads/coins/' ~ coin.personal_reverse_image) }}"
-                        alt="{{ coin.name }} reverse"
-                        loading="lazy"
-                    >
-
-                    {% elif coin.obverse_image %}
-                    <img
-                        class="coin-card-image"
-                        src="{{ coin.obverse_image }}"
-                        alt="{{ coin.name }} catalogue obverse"
-                        loading="lazy"
-                    >
-
-                    {% elif coin.reverse_image %}
-                    <img
-                        class="coin-card-image"
-                        src="{{ coin.reverse_image }}"
-                        alt="{{ coin.name }} catalogue reverse"
-                        loading="lazy"
-                    >
-
-                    {% else %}
-                    <div class="coin-card-no-image" aria-label="No coin photo">
-                        ◉
-                    </div>
-                    {% endif %}
-
-                </div>
-
-                <div class="coin-card-body">
-                    <h2 class="coin-card-title">{{ coin.name }}</h2>
-
-                    {% if is_owner and not coin.obverse_image and not coin.reverse_image %}
-                    <span class="btn btn-sm btn-outline-warning mt-2">
-                        + Add Reference Image
-                    </span>
-                    {% endif %}
-
-                    <div class="coin-card-subtitle">
-                        {{ coin.date_display }}
-                        {% if coin.country %} · {{ coin.country }}{% endif %}
-                    </div>
-
-                    <div class="coin-card-mint">
-                        {% if coin.mint %}
-                            {{ coin.mint }}
-                            {% if coin.mint_mark %} ({{ coin.mint_mark }}){% endif %}
-                        {% elif coin.mint_mark %}
-                            Mint mark {{ coin.mint_mark }}
-                        {% endif %}
-                    </div>
-
-                    <div class="coin-card-tags">
-                        {% if coin.denomination %}
-                        <span class="coin-tag">{{ coin.denomination }}</span>
-                        {% endif %}
-
-                        {% if coin.material %}
-                        <span class="coin-tag">{{ coin.material }}</span>
-                        {% endif %}
-
-                        {% if coin.condition %}
-                        <span class="coin-tag">{{ coin.condition }}</span>
-                        {% endif %}
-                    </div>
-
-                    <div class="coin-card-data">
-                        <div>
-                            Mintage:
-                            {% if coin.mintage %}
-                                {{ "{:,}".format(coin.mintage) }}
-                            {% else %}
-                                —
-                            {% endif %}
-                        </div>
-
-                        <div class="coin-card-value">
-                            Est. Value:
-                            {% if coin.estimated_value is not none %}
-                                ${{ "{:,.2f}".format(coin.estimated_value) }}
-                            {% else %}
-                                —
-                            {% endif %}
-                        </div>
-
-                        <div>
-                            Qty: {{ coin.quantity or 1 }}
-                        </div>
-                    </div>
-                </div>
-            </a>
-        </article>
-        {% else %}
-        {% set note = item %}
-        <article class="coin-card" data-year="{{ item.year if item.year is not none else (item.date_start_year if item.date_start_year is not none else '') }}">
-            <a class="coin-card-link" href="{{ url_for('banknotes.detail_note',note_id=note.id) }}">
-                <div class="coin-card-image-wrap">
-                    {% if note.current_photos %}
-                    <img class="coin-card-image banknote-rectangle-preview" src="{{ url_for('static',filename=note.current_photos[0].filename) }}" alt="{{ note.name }} front" loading="lazy">
-                    {% else %}<div class="coin-card-no-image">Banknote</div>{% endif %}
-                </div>
-                <div class="p-3">
-                    <span class="badge bg-secondary mb-2">Banknote</span>
-                    <h5>{{ note.name }}</h5>
-                    <div class="coin-card-data">{{ note.year or note.date_start_year or 'Undated' }} · {{ note.country or 'Unknown issuer' }}</div>
-                    <div class="coin-card-value mt-2">{{ '$%.2f'|format(note.estimated_value) if note.estimated_value is not none else 'Value not set' }}</div>
-                    <div class="coin-card-data mt-2">Qty: {{ note.quantity or 1 }}</div>
-                </div>
-            </a>
-        </article>
-        {% endif %}
-        {% endfor %}
-    </section>
-
-    </template>
-    <template id="tableTemplate">
-    <section id="collectionTable" hidden>
-        <div class="collection-table-shell">
-            <table class="collection-table">
-                <thead>
-                    <tr>
-                        <th>Photo</th>
-                        <th>Name</th>
-                        <th>Year</th>
-                        <th>Country</th>
-                        <th>Mint</th>
-                        <th>Mint Mark</th>
-                        <th>Mintage</th>
-                        <th>Est. Value</th>
-                        <th>Qty</th>
-                        <th></th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for kind, item in currency_entries %}
-                    {% if kind == "coin" %}
-                    {% set coin = item %}
-                    <tr data-year="{{ item.year if item.year is not none else (item.date_start_year if item.date_start_year is not none else '') }}" data-href="{{ url_for('coin_detail', coin_id=coin.id) }}">
-                        <td>
-                            {% if coin.personal_obverse_image %}
-                            <img
-                                class="collection-table-photo"
-                                src="{{ url_for('static', filename='uploads/coins/' ~ coin.personal_obverse_image) }}"
-                                alt=""
-                                loading="lazy"
-                            >
-                            {% elif coin.personal_reverse_image %}
-                            <img
-                                class="collection-table-photo"
-                                src="{{ url_for('static', filename='uploads/coins/' ~ coin.personal_reverse_image) }}"
-                                alt=""
-                                loading="lazy"
-                            >
-                            {% elif coin.obverse_image %}
-                            <img
-                                class="collection-table-photo"
-                                src="{{ coin.obverse_image }}"
-                                alt=""
-                                loading="lazy"
-                            >
-                            {% else %}
-                            —
-                            {% endif %}
-                        </td>
-
-                        <td class="collection-table-name">{{ coin.name }}<span class="collection-mobile-meta"><strong>{{ coin.date_display }}</strong> · {{ coin.country or "—" }}</span></td>
-                        <td>{{ coin.date_display }}</td>
-                        <td>{{ coin.country or "—" }}</td>
-                        <td>{{ coin.mint or "—" }}</td>
-                        <td>{{ coin.mint_mark or "—" }}</td>
-
-                        <td>
-                            {% if coin.mintage %}
-                                {{ "{:,}".format(coin.mintage) }}
-                            {% else %}
-                                —
-                            {% endif %}
-                        </td>
-
-                        <td>
-                            {% if coin.estimated_value is not none %}
-                                ${{ "{:,.2f}".format(coin.estimated_value) }}
-                            {% else %}
-                                —
-                            {% endif %}
-                        </td>
-
-                        <td>{{ coin.quantity or 1 }}</td>
-
-                        <td>
-                            <a
-                                class="collection-table-action"
-                                href="{{ url_for('coin_detail', coin_id=coin.id) }}"
-                            >
-                                View
-                            </a>
-                        </td>
-                    </tr>
-                    {% else %}
-                    {% set note = item %}
-                    <tr data-year="{{ item.year if item.year is not none else (item.date_start_year if item.date_start_year is not none else '') }}" data-href="{{ url_for('banknotes.detail_note',note_id=note.id) }}">
-                        <td>{% if note.current_photos %}<img class="collection-table-photo banknote-rectangle-preview" src="{{ url_for('static',filename=note.current_photos[0].filename) }}" alt="" loading="lazy">{% else %}—{% endif %}</td>
-                        <td class="collection-table-name">{{ note.name }} <span class="badge bg-secondary">Banknote</span><span class="collection-mobile-meta"><strong>{{ note.year or note.date_start_year or "—" }}</strong> · {{ note.country or "—" }}</span></td>
-                        <td>{{ note.year or note.date_start_year or '—' }}</td>
-                        <td>{{ note.country or '—' }}</td>
-                        <td>—</td><td>—</td><td>—</td>
-                        <td>{{ '$%.2f'|format(note.estimated_value) if note.estimated_value is not none else '—' }}</td>
-                        <td>{{ note.quantity or 1 }}</td>
-                        <td><a class="collection-table-action" href="{{ url_for('banknotes.detail_note',note_id=note.id) }}">View</a></td>
-                    </tr>
-                    {% endif %}
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
-    </section>
-
-    </template>
-    <div id="collectionViewMount"></div>
-    {% else %}
-
-    <section class="collection-empty">
-        <strong>No currency matched.</strong>
-        Try changing your search or filters.
-    </section>
-
-    {% endif %}
-
-    <div id="collectionMore" style="display:flex;justify-content:center;align-items:center;gap:1rem;margin:1.5rem 0;flex-wrap:wrap">
-        {% if page < total_pages %}
-        <a id="collectionNext" class="collection-table-action" href="{{ url_for('coins', page=page+1, **page_args) }}">Load more items</a>
-        {% endif %}
-        <span id="collectionLoadStatus" role="status" aria-live="polite"></span>
-    </div>
-
+ <button class="solid" form="catalog" type="submit">Apply filters</button>
+ <div class="lineup"><span>{{ collection_stats.unique_types }} coin types</span><a href="{{ url_for('coins') }}">Reset all</a></div>
 </div>
-
-<style>
-.collection-mobile-meta {display:none}
-@media(max-width:600px) {
-    #collectionViewMount.has-year-rail #collectionTable {margin-right:48px}
-    #collectionTable .collection-table-shell {overflow:visible}
-    #collectionTable .collection-table {width:100%;min-width:0;table-layout:fixed}
-    #collectionTable thead {display:none}
-    #collectionTable tbody tr {display:grid;grid-template-columns:48px minmax(0,1fr);align-items:center;gap:9px;padding:9px 8px;border-bottom:1px solid #303638}
-    #collectionTable tbody td {display:none;border:0;padding:0;min-width:0;background:transparent!important}
-    #collectionTable tbody td:nth-child(1),#collectionTable tbody td:nth-child(2) {display:block}
-    #collectionTable .collection-table-photo {width:44px;height:44px;object-fit:contain}
-    #collectionTable .collection-table-name {font-size:14px;line-height:1.35;white-space:normal;overflow-wrap:anywhere}
-    #collectionTable .collection-mobile-meta {display:block;font-size:11px;font-weight:400;color:#aeb8bc;margin-top:4px}
-    .collection-mobile-meta strong {color:#e6c477;font-weight:600}
-    #yearRail {width:44px;box-sizing:border-box;right:3px;padding:3px;max-height:76dvh;background:#141919}
-    #yearRail button {font-size:10px;padding:3px 0;min-height:22px;width:100%}
-}
-</style>
+{% if filtered or search %}<div class="lineup" id="matches"><span>{{ collection_stats.displayed_records }} records{% if filtered %} · Filters applied{% endif %}</span><a href="{{ url_for('coins') }}">Clear all</a></div>{% endif %}
+<section id="gallery" aria-label="Currency records">
+{% for kind,item in currency_entries %}
+ {% set coin = kind == 'coin' %}
+ {% set date = item.year if item.year is not none else item.date_start_year %}
+ {% if coin %}
+  {% set link = url_for('coin_detail',coin_id=item.id) %}
+  {% if item.personal_obverse_image or item.personal_reverse_image %}
+   {% set front = url_for('static',filename='uploads/coins/' ~ item.personal_obverse_image) if item.personal_obverse_image else '' %}
+   {% set back = url_for('static',filename='uploads/coins/' ~ item.personal_reverse_image) if item.personal_reverse_image else '' %}
+  {% else %}
+   {% set front = item.obverse_image %}
+   {% set back = item.reverse_image %}
+  {% endif %}
+ {% else %}
+  {% set link = url_for('banknotes.detail_note',note_id=item.id) %}
+  {% set photos = item.current_photos %}
+  {% set front = url_for('static',filename=photos[0].filename) if photos else '' %}
+  {% set back = url_for('static',filename=photos[1].filename) if photos|length>1 else '' %}
+ {% endif %}
+ <article class="record {{ kind }}" data-year="{{ date if date is not none else '' }}">
+  {% if front and back %}
+  <button type="button" class="picture" data-other="{{ back }}" aria-label="Flip {{ item.name }}" aria-pressed="false">
+   <img loading="lazy" decoding="async" alt="Front" src="{{ front }}">
+   <span class="flip" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9V7h17l-4-4m5 12v2H4l4 4"/></svg></span>
+  </button>
+  {% else %}
+  <a class="picture" href="{{ link }}" aria-label="Open {{ item.name }}">{% if front or back %}<img loading="lazy" decoding="async" alt="{{ item.name }}" src="{{ front or back }}">{% else %}{{ 'Add photo' if is_owner else 'No photo' }}{% endif %}</a>
+  {% endif %}
+  <a class="caption" href="{{ link }}" title="{{ item.name }}">
+   <div><strong><span class="short">{{ item.name.split(' - ')[0] if coin else item.name }}</span><span class="long">{{ item.name }}</span></strong>
+   <span class="meta">{{ item.date_display if coin else (date if date is not none else 'Undated') }}{% if item.country %} · {{ item.country }}{% endif %}{% if not coin %} · Banknote{% endif %}</span></div>
+   <span class="spec">{% if coin %}{{ item.mint or '' }}{% if item.mint_mark %} ({{ item.mint_mark }}){% endif %}
+    {% if item.mintage %}<small>Mintage {{ "{:,}".format(item.mintage) }}</small>{% endif %}
+    {% if item.material or item.condition %}<small>{{ [item.material,item.condition]|select|join(' · ') }}</small>{% endif %}
+    {% if is_owner and not item.obverse_image and not item.reverse_image %}<small>+ Add reference image</small>{% endif %}
+   {% else %}{{ item.catalog_number or '' }}{% endif %}</span>
+   <span class="amount">{{ '$%.2f'|format(item.estimated_value) if item.estimated_value is not none else '—' }}<small>Qty {{ item.quantity or 1 }}</small></span>
+  </a>
+ </article>
+{% else %}<p>No matches. Try another search or clear the filters.</p>{% endfor %}
+</section>
 <script>
-(function () {
-    const mount=document.getElementById("collectionViewMount");
-    if(!mount) return;
-    const gridButton=document.getElementById("gridViewButton"), tableButton=document.getElementById("tableViewButton");
-    let active, view;
-    function setView(mode) {
-        view=mode;
-        mount.replaceChildren(document.getElementById(mode==="table"?"tableTemplate":"gridTemplate").content.cloneNode(true));
-        active=mount.firstElementChild;
-        active.hidden=false;
-        gridButton.classList.toggle("active",mode==="grid");
-        tableButton.classList.toggle("active",mode==="table");
-        localStorage.setItem("coinCollectionView",mode);
-        updateRail();
-    }
-    const rail=document.getElementById("yearRail");
-    mount.classList.toggle("has-year-rail",Boolean(rail));
-    const basePeriods=[["2000",2000,9999],["1950",1950,1999],["1900",1900,1949],["1850",1850,1899],["1800",1800,1849],["1700",1700,1799],["1600",1600,1699],["Older",-99999,1599]];
-    function entries(){return Array.from(active.querySelectorAll("[data-year]"));}
-    function updateRail(){
-        if(!rail || !active) return;
-        const rect=active.getBoundingClientRect();
-        const viewport=window.visualViewport;
-        const height=viewport?viewport.height:innerHeight;
-        rail.style.top=((viewport?viewport.offsetTop:0)+height/2)+"px";
-        rail.style.visibility=rect.top<height*.65 && rect.bottom>height*.35?"visible":"hidden";
-        const current=entries().find(e=>e.getBoundingClientRect().bottom>(viewport?viewport.offsetTop:0)+100);
-        const y=current && current.dataset.year!==""?Number(current.dataset.year):NaN;
-        rail.querySelectorAll("button").forEach(b=>{
-            const selected=y>=Number(b.dataset.low)&&y<=Number(b.dataset.high);
-            b.style.background=selected?"#e6c477":"transparent";
-            b.style.color=selected?"#141919":"#e6c477";
-            b.style.borderRadius="6px";
-        });
-    }
-    setView(localStorage.getItem("coinCollectionView")==="table"?"table":"grid");
-    gridButton.onclick=()=>setView("grid");
-    tableButton.onclick=()=>setView("table");
-    mount.addEventListener("click",event=>{
-        const row=event.target.closest("tr[data-href]");
-        if(row&&!event.target.closest("a,button,input")) location.href=row.dataset.href;
-    });
-    if(rail){
-        document.body.appendChild(rail);
-        const dated=entries().filter(e=>e.dataset.year!=="").map(e=>Number(e.dataset.year)).filter(Number.isFinite);
-        const periods=[];
-        const buckets=[...new Set(dated.filter(y=>y>=0).map(y=>Math.floor(y/20)*20))];
-        for(const d of buckets) periods.push([String(d),d,d+19]);
-        const bc=[...new Set(dated.filter(y=>y<0).map(y=>Math.floor(y/20)*20))];
-        for(const d of bc) periods.push([String(Math.abs(d))+" BC",d,d+19]);
-        periods.sort((a,b)=>{{ order|tojson }}==="asc"?a[1]-b[1]:b[1]-a[1]);
-        for(const [label,low,high] of periods){
-            if(!entries().some(e=>e.dataset.year!==""&&Number(e.dataset.year)>=low&&Number(e.dataset.year)<=high)) continue;
-            const b=document.createElement("button");
-            b.type="button";b.textContent=label;b.dataset.low=low;b.dataset.high=high;
-            b.onclick=()=>{
-                const target=entries().find(e=>e.dataset.year!==""&&Number(e.dataset.year)>=low&&Number(e.dataset.year)<=high);
-                if(target) {
-                    const offset=(window.visualViewport?window.visualViewport.offsetTop:0)+100;
-                    window.scrollBy({top:target.getBoundingClientRect().top-offset,behavior:"instant"});
-                }
-                updateRail();
-            };
-            rail.append(b);
-        }
-        let dragStart=null, lastDrag=null;
-        rail.addEventListener("touchstart",e=>{dragStart=e.touches[0].clientY;lastDrag=null;},{passive:true});
-        rail.addEventListener("touchmove",e=>{
-            if(dragStart===null || Math.abs(e.touches[0].clientY-dragStart)<8) return;
-            // Preserve native sidebar scrolling when the index exceeds its height.
-            if(rail.scrollHeight>rail.clientHeight+2) return;
-            const t=e.touches[0], b=document.elementFromPoint(t.clientX,t.clientY)?.closest("#yearRail button");
-            if(b && b!==lastDrag){e.preventDefault();lastDrag=b;b.click();}
-        },{passive:false});
-        rail.addEventListener("touchend",()=>{dragStart=null;});
-        let pending=false;
-        window.addEventListener("scroll",()=>{if(!pending){pending=true;requestAnimationFrame(()=>{pending=false;updateRail();});}},{passive:true});
-        window.addEventListener("resize",updateRail);
-        if(window.visualViewport){visualViewport.addEventListener("resize",updateRail);visualViewport.addEventListener("scroll",updateRail);}
-        updateRail();
-    }
+(() => {
+ const get = id => document.getElementById(id);
+ const nav = document.querySelector('.navbar-nav');
+ const menu = document.createElement('button');
+ menu.type='button';
+ menu.className='navbar-toggler';
+ menu.setAttribute('aria-label','Navigation');
+ menu.setAttribute('aria-expanded','false');
+ menu.innerHTML='<span class="navbar-toggler-icon"></span>';
+ menu.onclick=()=>menu.setAttribute('aria-expanded',String(nav.classList.toggle('expanded')));
+ nav.before(menu);
+ const gallery = get('gallery'), form=get('catalog');
+ const [grid,list]=get('views').querySelectorAll('button');
+ function layout(isList) {
+   gallery.classList.toggle('list',isList);
+   grid.setAttribute('aria-pressed',String(!isList));
+   list.setAttribute('aria-pressed',String(isList));
+   try { localStorage.setItem('coinCollectionView',isList?'table':'grid'); } catch {}
+ }
+ try { layout(localStorage.getItem('coinCollectionView')==='table'); } catch {}
+ grid.onclick=()=>layout(false);
+ list.onclick=()=>layout(true);
+ get('toggle').onclick=()=>{
+   const panel=get('filters');
+   panel.hidden=!panel.hidden;
+   get('toggle').setAttribute('aria-expanded',String(!panel.hidden));
+   if(!panel.hidden) panel.scrollIntoView({block:'nearest'});
+ };
+ get('sortBy').onchange=event=>{
+   form.elements.order.value=event.target.selectedOptions[0].dataset.direction;
+   form.requestSubmit();
+ };
+ const jump=get('jump');
+ if(jump){
+   const targets=new Map();
+   for(const card of gallery.children){
+     const year=card.dataset.year;
+     if(year&&!targets.has(year)){
+       targets.set(year,card);
+       jump.add(new Option(Number(year)<0?Math.abs(year)+' BC':year,year));
+     }
+   }
+   jump.onchange=()=>{
+     const target=targets.get(jump.value);
+     jump.selectedIndex=0;
+     if(target){
+       target.scrollIntoView({block:'start'});
+       target.querySelector('.caption').focus({preventScroll:true});
+     }
+   };
+ }
+ gallery.addEventListener('click',event=>{
+   const button=event.target.closest('button.picture');
+   if(!button) return;
+   const image=button.querySelector('img');
+   const previous=image.getAttribute('src');
+   const reverse=button.getAttribute('aria-pressed')==='false';
+   image.onerror=()=>{
+     image.onerror=null;
+     image.src=previous;
+     button.dataset.other=button.dataset.failed;
+     button.setAttribute('aria-pressed',String(!reverse));
+     image.alt=reverse?'Front':'Back';
+     button.title='Could not load the other side. Tap to retry.';
+   };
+   button.dataset.failed=button.dataset.other;
+   image.src=button.dataset.other;
+   button.dataset.other=previous;
+   image.alt=reverse?'Back':'Front';
+   button.setAttribute('aria-pressed',String(reverse));
+ });
 })();
 </script>
 {% endblock %}
