@@ -2605,6 +2605,15 @@ def human_story():
     }
 
     eras, completed, total, percent = build_human_story(coins, selections)
+    if request.args.get("view") == "set-progress":
+        missing = [
+            {"era": era["title"], "title": moment["title"],
+             "dates": moment["dates"], "rule": moment["coin_rule"]}
+            for era in eras for moment in era["moments"]
+            if moment["coin"] is None
+        ]
+        return jsonify(completed=completed, total=total, missing=missing)
+
 
     return render_template(
         "human_story.html",
