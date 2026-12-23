@@ -559,20 +559,6 @@ body{
 })();
 </script>
 
-{% if is_owner and request.args.get('review') == 'sets' %}
-<section id="review">
-<h2>Review sets</h2>
-{% for row in rows %}
-<div style="padding:8px">{{ row.s.name }} · {{ row.p.completed }} / {{ row.p.total }}
-{% if row.rank==4 %}
-<form style="display:inline" method="post" action="{{ url_for('delete_set',set_id=row.s.id) }}" onsubmit="return confirm('Delete only this set and its memberships?')">
-<button type="submit">Delete {{ row.s.name }}</button>
-</form>
-{% endif %}
-</div>
-{% endfor %}
-</section>
-{% endif %}
 <div class="sets-page">
 
     {% set ww1 = namespace(set=none) %}
