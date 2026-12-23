@@ -1386,81 +1386,114 @@ body{background:var(--hs-bg);}
 
 </style>
 
+        {% set journey_scene_folders = {
+            'origins':'chapter1_vignette',
+            'faith': 'chapter2_basic',
+            'exploration': 'chapter3_basic',
+            'revolutions': 'chapter4_basic',
+            'industry': 'chapter5_basic',
+            'worldwars': 'chapter6_basic',
+            'coldwar': 'chapter7_basic',
+            'modern': 'chapter8_basic'
+        } %}
+
+        {% set origins_scene_files = [
+            '01_birth_coinage.png',
+            '02_greco_persian.png',
+            '03_alexander.png',
+            '04_caesar.png',
+            '05_augustus.png',
+            '06_pompeii.png',
+            '07_trajan.png',
+            '08_constantine.png',
+            '09_fall_rome.png'
+        ] %}
+
 <style>
-#storyPhone {display:none}
+#historyList{display:none}
 @media(max-width:700px) and (pointer:coarse){
- body main.container.py-4:has(#storyPhone.ready){padding:0!important;max-width:none}
- #storyPhone.ready{display:block;--gold:#f0c778;--line:#9b7941;background:#070e15;color:#f6f5f1;font:15px/1.4 system-ui}
- #storyPhone.ready~.human-story-page{display:none}
- #storyPhone.ready.expanded~.human-story-page{display:block;margin:0 auto;padding-top:0}
- #storyPhone.ready~.human-story-page>:is(.hs-hero,.hs-nav,.era:not(.phoneChapter)),#storyPhone.ready~.human-story-page .phoneChapter .era-summary{display:none}
- #storyPhone [hidden]{display:none!important}
- #storyPhone button,#storyPhone select{font:inherit;color:inherit;background:none;border:none;min-height:40px;padding:0 7px}
- #storyPhone button:disabled{opacity:.35}
- #storyPhone a{color:var(--gold);text-decoration:none}
- #storyPhone :focus-visible{outline:2px solid white;outline-offset:-3px}
- #storyPhone header{padding:25vw 14px 10px;background:linear-gradient(transparent 32%,#070e15 78%),url("{{ url_for('static',filename='human_story_art/Banner_timeline.jpg') }}") center top/100% auto no-repeat}
- #storyPhone h1{font:italic 600 clamp(23px,6.8vw,34px) Georgia,serif;text-align:center;color:var(--gold);margin:0 0 8px}
- #storyPhone .spRow{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:13px}
- #storyPhone .spBar{height:3px;border-radius:4px;overflow:hidden;background:#40454a;margin-top:6px}
- #storyPhone .spBar span{display:block;height:100%;background:var(--gold)}
- #storyPhone #spNav{position:sticky;top:0;z-index:4;background:#091017;border-block:1px solid var(--line);padding:0 8px}
- #storyPhone #spEra{min-width:0;max-width:65%;font-size:16px;color:var(--gold)}
- #storyPhone option{background:#0b121a;color:white}
- #storyPhone #spPicture{display:flex;flex-direction:column;justify-content:end;min-height:clamp(128px,38vw,210px);padding:36px 14px 10px;
- background:linear-gradient(transparent 18%,#070e15ed 90%),var(--scene) center/cover}
- #storyPhone :is(h2,h3){font:600 21px/1.15 Georgia,serif;color:var(--gold);margin:0 0 5px}
- #storyPhone #spFilters{display:flex;border:1px solid var(--line);margin:0 13px;border-radius:9px;overflow:hidden}
- #storyPhone #spFilters button{flex:1;font-size:14px;min-height:36px}
- #storyPhone #spFilters button+button{border-left:1px solid var(--line)}
- #storyPhone #spFilters [aria-pressed=true]{background:var(--gold);color:#15130f;font-weight:650}
- #storyPhone #spCoins{display:grid;grid-template-columns:1fr 1.28fr 1fr;align-items:center;padding:12px 6px 0;touch-action:pan-y pinch-zoom;user-select:none}
- #storyPhone #spCoins button{min-width:0;display:grid;justify-items:center;gap:6px;font-size:13px;padding:0 4px}
- #storyPhone #spCoins button:first-child{grid-column:1}
- #storyPhone #spCoins button[aria-current]{color:var(--gold);font-weight:650}
- #storyPhone .spDisc{position:relative;display:grid;place-items:center;border:1px dashed var(--gold);border-radius:50%;width:min(23vw,115px);aspect-ratio:1;background:#111921;color:var(--gold);font-size:25px}
- #storyPhone [aria-current] .spDisc{width:min(30vw,151px);border-width:2px}
- #storyPhone .spDisc.held{border-style:solid}
- #storyPhone .held:after{content:'✓';position:absolute;bottom:0;right:2%;background:var(--gold);color:#16140f;font:bold 14px/23px system-ui;width:23px;border-radius:50%}
- #storyPhone .spDisc img{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;object-fit:contain;pointer-events:none}
- #storyPhone #spSteps{margin:0 14px;border-bottom:1px solid var(--line);color:var(--gold)}
- #storyPhone #spSteps button{font-size:26px;width:48px}
- #storyPhone #spText{padding:12px 17px 8px;overflow-wrap:anywhere}
- #storyPhone #spText small{color:var(--gold);font-weight:600}
- #storyPhone #spText p{margin:6px 0 10px}
- #storyPhone #spText h3{margin-top:6px;color:white}
- #storyPhone #spDetail{color:#c7cbd1;font-size:14px}
- #storyPhone #spFull{width:100%;color:var(--gold);border-block:1px solid #69532e;padding:10px}
+ body main.container.py-4:has(#historyList){padding:0!important;max-width:none}
+ #historyList~.human-story-page{display:none}
+ #historyList{display:block;background:#070e14;color:#fff;--gold:#f1ca79;font:15px/1.4 system-ui}
+ #historyList [hidden]{display:none!important}
+ #historyList header{padding:18vw 14px 10px;background:linear-gradient(transparent 27%,#070e14 76%),url("{{ url_for('static',filename='human_story_art/Banner_timeline.jpg') }}") center top/100% auto no-repeat}
+ #historyList h1{font:italic 600 25px Georgia,serif;color:var(--gold);margin:0 0 4px;text-shadow:0 2px 4px black}
+ #historyList header small{display:flex;justify-content:space-between}
+ #historyList .hlNav{display:flex;gap:4px;position:sticky;top:0;z-index:6;background:#0c151e;padding:4px 8px;border-block:1px solid #695637}
+ #historyList :is(select,button){font:inherit;color:inherit;border:none;background:#0c151e;min-height:38px;max-width:100%}
+ #historyList .hlNav select{flex:1;min-width:0;color:var(--gold);font-size:16px}
+ #historyList .hlNav button{font:600 13px system-ui;padding:0 7px;border-radius:7px}
+ #historyList button[aria-pressed=true]{color:#14110c;background:var(--gold)}
+ #historyList section{scroll-margin-top:49px}
+ #historyList h2{font:600 20px Georgia,serif;color:var(--gold);margin:0 0 3px}
+ #historyList .hlBanner{padding:39px 14px 9px;background:linear-gradient(transparent,#070e14ed 90%),var(--chapter) center 42%/cover}
+ #historyList .hlBanner small{display:flex;justify-content:space-between}
+ #historyList .hlRoad{position:relative;margin:0 10px 10px 0;padding-left:34px}
+ #historyList .hlRoad:before{content:'';position:absolute;left:16px;inset-block:0;width:1px;background:#947946}
+ #historyList details{position:relative;padding:3px 0;scroll-margin-top:50px}
+ #historyList summary{list-style:none;position:relative;cursor:pointer;display:flex;align-items:center;gap:8px;
+  min-height:98px;padding:11px 10px;border-radius:9px;background:linear-gradient(90deg,#091017ed 0%,#08101abb 48%,#09101810 100%),var(--scene) center 40%/cover,#1c2931}
+ #historyList summary::-webkit-details-marker{display:none}
+ #historyList summary:before{content:'';position:absolute;left:-22px;top:calc(50% - 4px);width:9px;height:9px;border-radius:50%;background:#070e14;border:1px solid var(--gold)}
+ #historyList [data-held="yes"] summary:before{background:var(--gold)}
+ #historyList summary>span{display:block;width:69%;text-shadow:0 1px 4px #000}
+ #historyList summary small{color:var(--gold);font:600 12px/1.3 system-ui}
+ #historyList summary strong{display:block;font:600 17px/1.15 Georgia,serif;margin-top:4px}
+ #historyList summary:after{content:'⌄';position:absolute;bottom:4px;right:9px;color:white;text-shadow:0 1px 3px black}
+ #historyList details[open] summary:after{content:'⌃'}
+ #historyList summary img{width:min(18vw,76px);aspect-ratio:1;border-radius:50%;object-fit:contain;background:#17191d;margin-left:auto;box-shadow:0 1px 5px #0009}
+ #historyList .hlBody{padding:12px 6px 16px;overflow-wrap:anywhere}
+ #historyList p{margin:0 0 8px}
+ #historyList a,#historyList b{color:var(--gold)}
+ #historyList .hs-coin-picker{font-size:14px}
+ #historyList .hs-coin-picker summary{background:none;min-height:40px;padding:0}
+ #historyList .hs-coin-picker summary:before{display:none}
+ #historyList .hs-coin-picker select{font-size:16px;width:100%;background:#26323b;color:white}
+ #historyList .hlWalker{position:absolute;left:2px;width:29px!important;height:42px!important;z-index:2;pointer-events:none;transform:translateY(-50%);filter:drop-shadow(0 1px 2px black)}
+ #historyList .hlWalker svg{width:100%;height:100%}
+ #historyList footer{padding:16px;color:#b8bdc2;font-size:12px}
 }
 </style>
-<section id="storyPhone" aria-label="Minted Through Time">
- <header>
-  <h1>Minted Through Time</h1>
-  <div class="spRow"><span>{{ completed }} of {{ total }} moments collected</span><span>{{ percent }}%</span></div>
-  <div class="spBar"><span style="width:{{ percent }}%"></span></div>
- </header>
- <div class="spRow" id="spNav">
-  <select id="spEra" aria-label="Jump to era">
-  {% for e in eras %}<option value="{{ loop.index0 }}" data-title="{{ e.title }}" data-range="{{ e.range }}" data-picture="{{ url_for('static',filename='human_story_art/' ~ e.theme ~ '.jpg') }}" data-count="{{ e.completed }} / {{ e.total }}" data-id="era-{{ e.id }}">{{ e.roman }} · {{ ['Origins','Faith & Kingdoms','Exploration','Revolutions','Industry','World Wars','Cold War','Modern World'][loop.index0] }}</option>{% endfor %}
+<div id="historyList">
+ <header><h1>Minted Through Time</h1><small>{{ completed }} of {{ total }} moments collected <span>{{ percent }}%</span></small></header>
+ <div class="hlNav">
+  <select aria-label="Jump to era">
+  {% for e in eras %}<option value="{{ loop.index0 }}">{{ e.roman }} · {{ ['Origins','Faith','Exploration','Revolutions','Industry','World Wars','Cold War','Modern'][loop.index0] }}</option>{% endfor %}
   </select>
-  <button id="spNextEra" aria-label="Next era"></button>
+  <button aria-pressed="true">All</button><button aria-pressed="false">Owned</button><button aria-pressed="false">Missing</button>
  </div>
- <div id="spPicture"><h2></h2><div class="spRow"><span></span><span></span></div></div>
- <div id="spFilters" role="group" aria-label="Filter moments"><button>All</button><button>Owned</button><button>Missing</button></div>
- <div id="spCoins" aria-label="Swipe to browse historical moments"></div>
- <div class="spRow" id="spSteps"><button aria-label="Previous moment">‹</button><span></span><button aria-label="Next moment">›</button></div>
- <div id="spText" aria-live="polite"><small></small><h3></h3><p></p><p id="spDetail"></p><a></a></div>
- <button id="spFull" aria-expanded="false">Explore illustrated timeline ↓</button>
- <div id="spData" hidden>
- {% for e in eras %}{% set chapter=loop.index0 %}
- {% for m in e.moments %}{% set c=m.coin %}
- <div data-era="{{ chapter }}" data-date="{{ m.dates }}" data-title="{{ m.title }}" data-story="{{ m.story }}" data-rule="{{ m.coin_rule }}"
- {% if c %}data-link="{{ url_for('coin_detail',coin_id=c.id) }}" data-name="{{ c.name }}"
- {% if c.personal_obverse_image or c.personal_reverse_image %}data-photo="{{ url_for('static',filename='uploads/coins/' ~ (c.personal_obverse_image or c.personal_reverse_image)) }}"{% endif %}
- {% endif %}></div>
- {% endfor %}{% endfor %}
- </div>
-</section>
+ {% for era in eras %}
+ <section id="history-{{ era.id }}" class="era-{{ era.theme }}">
+  <div class="hlBanner" style="--chapter:url('{{ url_for('static',filename='human_story_art/' ~ era.theme ~ '.jpg') }}')">
+   <h2>{{ era.title }}</h2><small>{{ era.range }} <span>{{ era.completed }} / {{ era.total }}</span></small>
+  </div>
+  <div class="hlRoad">
+   <div class="hlWalker mtt-figure" aria-hidden="true"></div>
+   {% for moment in era.moments %}
+   {% set c=moment.coin %}
+   {% set scene_file=origins_scene_files[loop.index0] if era.theme=='origins' else loop.index ~ '.jpg' %}
+   <details data-held="{{ 'yes' if c else 'no' }}">
+    <summary style="--scene:url('{{ url_for('static',filename='human_story_art/' ~ journey_scene_folders[era.theme] ~ '/' ~ scene_file) }}')">
+     <span><small>{{ moment.dates }} · {{ '✓ Owned' if c else 'Missing' }}</small><strong>{{ moment.title }}</strong></span>
+     {% if c %}
+     {% set personal=c.personal_obverse_image or c.personal_reverse_image %}
+     {% set photo=url_for('static',filename='uploads/coins/' ~ personal) if personal else c.obverse_image or c.reverse_image %}
+     {% if photo %}<img loading="lazy" src="{{ photo }}" alt="{{ c.name }}">{% endif %}
+     {% endif %}
+    </summary>
+    <div class="hlBody">
+     <p>{{ moment.story }}</p>
+     <p><b>{{ 'Coin connection' if c else 'Needed' }}</b> · {{ moment.coin_rule }}</p>
+     {% if c %}<a href="{{ url_for('coin_detail',coin_id=c.id) }}">View {{ c.name }} ›</a>{% endif %}
+    </div>
+   </details>
+   {% endfor %}
+  </div>
+ </section>
+ {% endfor %}
+ <p id="hlEmpty" hidden>No matching moments.</p>
+ <footer>Era imagery from Wikimedia Commons and NASA. Coin photos from your collection or catalogue references.</footer>
+</div>
 
 <div class="human-story-page">
 
@@ -2391,7 +2424,7 @@ body{background:var(--hs-bg);}
  }
 
 
- const originEra=document.querySelector('.era-origins');
+ const originEra=document.querySelector('.era.era-origins');
  if(originEra){
   const names=[['merchant','1 · Lydian merchant'],['hoplite','2 · Greek hoplite'],['alexander','3 · Alexander'],['caesar','4 · Julius Caesar'],['jesus','5 · Jesus'],['pompeii','6 · Pompeii runner'],['trajan','7 · Trajan'],['constantine','8 · Constantine'],['germanic','9 · Germanic warrior']];
   const gallery=document.createElement('details');gallery.className='mtt-gallery';
@@ -2401,7 +2434,7 @@ body{background:var(--hs-bg);}
   else originEra.querySelector('.era-expanded')?.prepend(gallery);
  }
 
- const faithEra=document.querySelector('.era-faith');
+ const faithEra=document.querySelector('.era.era-faith');
  if(faithEra){
   const names=[['justinian','1 · Justinian I'],['viking','2 · Viking raider'],['charlemagne','3 · Charlemagne'],['norman','4 · Norman horseman'],['crusader','5 · Crusader knight'],['john','6 · King John'],['mongol','7 · Mongol archer'],['physician','8 · Beaked plague doctor'],['mehmed','9 · Mehmed II']];
   const gallery=document.createElement('details');gallery.className='mtt-gallery';
@@ -2409,7 +2442,7 @@ body{background:var(--hs-bg);}
   faithEra.querySelector('.c1-opening')?.insertAdjacentElement('afterend',gallery);
  }
 
- const explorationEra=document.querySelector('.era-exploration');
+ const explorationEra=document.querySelector('.era.era-exploration');
  if(explorationEra){
   const names=[['columbus','1 · Columbus · Santa María'],['dagama','2 · Vasco da Gama · São Gabriel'],['luther','3 · Martin Luther'],['cortes','4 · Hernán Cortés'],['miner','5 · Potosí silver miner'],['armada','6 · Spanish Armada galleon'],['trader','7 · East India Company merchant'],['pikeman','8 · Thirty Years’ War pikeman'],['diplomat','9 · Westphalia diplomat'],['firefighter','10 · London firefighter'],['william','11 · William III']];
   const gallery=document.createElement('details');gallery.className='mtt-gallery';
@@ -2417,7 +2450,7 @@ body{background:var(--hs-bg);}
   explorationEra.querySelector('.c1-opening')?.insertAdjacentElement('afterend',gallery);
  }
 
- const revolutionsEra=document.querySelector('.era-revolutions');
+ const revolutionsEra=document.querySelector('.era.era-revolutions');
  if(revolutionsEra){
   const names=[['anne','1 · Queen Anne · Union'],['liberty','2 · American independence'],['french','3 · French revolutionary'],['haitirevolt','4 · Haitian revolutionary'],['haiti','5 · Haitian independence'],['napoleon','6 · Napoleon crowned'],['russia','7 · Napoleon’s Russian campaign'],['waterloo','8 · Waterloo officer'],['greek','9 · Greek independence'],['pedro','10 · Pedro I of Brazil'],['revolts','11 · Revolutions of 1848'],['victor','12 · Victor Emmanuel II'],['civilwar','13 · Union soldier'],['emancipation','14 · Lincoln · Emancipation'],['meiji','15 · Emperor Meiji'],['wilhelm','16 · Wilhelm I · German unity']];
   const gallery=document.createElement('details');gallery.className='mtt-gallery';
@@ -2434,9 +2467,73 @@ body{background:var(--hs-bg);}
   const theme=[...era.classList].find(x=>x.startsWith('era-')&&themes[x.slice(4)])?.slice(4);
   return {era,layer,figure,path,moments,types:themes[theme]||[],index:-1};
  }).filter(s=>s.figure&&s.path);
+ const phone=matchMedia('(max-width:700px) and (pointer:coarse)');
+ const mobile=document.getElementById('historyList');
+ const sections=[...mobile.querySelectorAll('section')];
+ const chooser=mobile.querySelector('select'),filters=[...mobile.querySelectorAll('button')];
+ const roads=sections.map((section,i)=>{
+   const road=section.querySelector('.hlRoad'),walker=road.querySelector('.hlWalker');
+   const rows=[...road.querySelectorAll('details')];
+   const original=document.getElementById(section.id.replace('history-','era-'));
+   const slots=original.querySelectorAll('.c1-moment');
+   rows.forEach((row,k)=>{
+     row.addEventListener('toggle',()=>{
+       if(row.open&&!row.querySelector('.hs-coin-picker')){
+         const picker=slots[k]?.querySelector('.hs-coin-picker');
+         if(picker)row.querySelector('.hlBody').append(picker.cloneNode(true));
+       }
+       schedule();
+     });
+   });
+   return {road,walker,rows,index:-1,source:states.find(s=>s.era===original)};
+ });
+ function updateMobile(){
+   const focus=innerHeight*.44;
+   let active=sections.findIndex(s=>!s.hidden);
+   sections.forEach((section,i)=>{
+     if(section.hidden)return;
+     if(section.getBoundingClientRect().top<=85)active=i;
+     const card=roads[i],rect=card.road.getBoundingClientRect();
+     if(!card.source||rect.bottom<0||rect.top>innerHeight)return;
+     const y=Math.max(22,Math.min(rect.height-22,focus-rect.top));
+     card.walker.style.top=y+'px';
+     const k=card.rows.findIndex(row=>!row.hidden&&row.offsetTop+row.offsetHeight>=y);
+     if(k<0||k===card.index)return;
+     card.index=k;
+     const type=card.source.types[k]||'traveler';
+     card.walker.dataset.type=type;
+     card.walker.innerHTML=i===0?chapterOne(type):i===1?chapterTwo(type):i===2?chapterThree(type):i===3?chapterFour(type):type==='horse'?horse():type==='astronaut'?astronaut():people.has(type)?person(type):object(type);
+   });
+   if(active>=0&&document.activeElement!==chooser)chooser.selectedIndex=active;
+ }
+ function jump(i){
+   sections[i]?.scrollIntoView({block:'start'});
+   chooser.blur();
+   schedule();
+ }
+ chooser.onchange=()=>jump(chooser.selectedIndex);
+ filters.forEach((b,key)=>b.onclick=()=>{
+   const current=chooser.selectedIndex;
+   filters.forEach((button,i)=>button.setAttribute('aria-pressed',String(i===key)));
+   roads.forEach(({rows},i)=>{
+     rows.forEach(row=>row.hidden=key!==0&&row.dataset.held!==(key===1?'yes':'no'));
+     sections[i].hidden=chooser.options[i].disabled=rows.every(row=>row.hidden);
+   });
+   const first=sections.findIndex(s=>!s.hidden);
+   document.getElementById('hlEmpty').hidden=first>=0;
+   if(first>=0)jump(sections[current]?.hidden===false?current:first);
+ });
+ function openHash(){
+   if(!phone.matches)return;
+   const i=sections.findIndex(s=>'#'+s.id.replace('history-','era-')===location.hash);
+   if(i>=0&&!sections[i].hidden)jump(i);
+ }
+ window.addEventListener('hashchange',openHash);
+ if(location.hash)requestAnimationFrame(openHash);
  let frame=0;
  function update(){
   frame=0;
+  if(phone.matches){updateMobile();return;}
   for(const s of states){
    if(!s.era.classList.contains('open'))continue;
    const rect=s.layer.getBoundingClientRect();
@@ -2492,134 +2589,5 @@ body{background:var(--hs-bg);}
  for(const s of states)new MutationObserver(schedule).observe(s.era,{attributes:true,attributeFilter:['class']});
  schedule();
 })();
-</script>
-<script>
-document.addEventListener('DOMContentLoaded',()=>{
-(()=>{
- const phone=matchMedia('(max-width:700px) and (pointer:coarse)');
- const get=id=>document.getElementById(id);
- const root=get('storyPhone'),era=get('spEra'),nextEra=get('spNextEra'),full=get('spFull');
- const coins=get('spCoins'),steps=get('spSteps'),text=get('spText'),picture=get('spPicture');
- const filters=[...get('spFilters').children],options=[...era.options];
- const all=[...get('spData').children].map((el,id)=>({...el.dataset,id,chapter:Number(el.dataset.era)}));
- const chapters=options.map(o=>get(o.dataset.id));
- const grouped=options.map((_,i)=>all.filter(m=>m.chapter===i));
- const matches=(m,f)=>f===0||(f===1?!!m.link:!m.link);
- let mode=0,current=all[0],visible=all,expanded=null;
- function expand(open){
-   if(expanded){
-     expanded.classList.remove('phoneChapter');
-     if(expanded.classList.contains('open'))expanded.querySelector('.era-summary').click();
-     expanded=null;
-   }
-   root.classList.toggle('expanded',open);
-   full.setAttribute('aria-expanded',String(open));
-   full.textContent=open?'Close illustrated timeline ↑':'Explore illustrated timeline ↓';
-   if(open){
-     expanded=chapters[current.chapter];
-     expanded.classList.add('phoneChapter');
-     if(!expanded.classList.contains('open'))expanded.querySelector('.era-summary').click();
-     window.dispatchEvent(new Event('resize'));
-   }
- }
- function draw(){
-   if(expanded&&expanded!==chapters[current.chapter])expand(false);
-   const chapter=current.chapter,opt=options[chapter].dataset;
-   const local=grouped[chapter].filter(m=>matches(m,mode));
-   const at=visible.indexOf(current),pos=local.indexOf(current);
-   era.value=String(chapter);
-   nextEra.textContent=(chapter+1)+' of '+options.length+' eras ›';
-   nextEra.disabled=!visible.some(m=>m.chapter>chapter);
-   picture.style.setProperty('--scene','url("'+opt.picture+'")');
-   picture.querySelector('h2').textContent=opt.title;
-   picture.querySelector('span').textContent=opt.range;
-   picture.querySelector('span:last-child').textContent=opt.count;
-   filters.forEach((b,i)=>{
-     b.setAttribute('aria-pressed',String(mode===i));
-     b.disabled=!all.some(m=>matches(m,i));
-   });
-   options.forEach((o,i)=>o.disabled=!grouped[i].some(m=>matches(m,mode)));
-   steps.firstElementChild.disabled=at===0;
-   steps.lastElementChild.disabled=at===visible.length-1;
-   steps.querySelector('span').textContent=(pos+1)+' of '+local.length+(mode===1?' owned':mode===2?' missing':'');
-   coins.replaceChildren();
-   for(const delta of [-1,0,1]){
-     const m=visible[at+delta];
-     if(!m){coins.append(document.createElement('span'));continue}
-     const b=document.createElement('button'),disc=document.createElement('span'),date=document.createElement('span');
-     b.setAttribute('aria-label',m.title+', '+m.date+(m.link?', collected':', missing'));
-     if(!delta)b.setAttribute('aria-current','step');
-     disc.className='spDisc'+(m.link?' held':'');
-     disc.textContent=m.link?'●':'+';
-     if(m.link){
-       const idx=grouped[m.chapter].indexOf(m);
-       const stock=chapters[m.chapter].querySelectorAll('.preview-coin')[idx]?.querySelector('img')?.src;
-       if(m.photo||stock){
-         const img=new Image();img.alt='';img.draggable=false;
-         img.onerror=()=>{if(stock&&img.src!==stock)img.src=stock;else img.remove()};
-         img.src=m.photo||stock;disc.append(img);
-       }
-     }
-     date.textContent=m.date;b.append(disc,date);coins.append(b);
-     b.onclick=()=>{
-       if(delta)choose(m);
-       else if(m.link)location.assign(m.link);
-       else text.scrollIntoView({block:'nearest'});
-     };
-   }
-   text.querySelector('small').textContent=current.date+' · '+(current.link?'COLLECTED':'MISSING');
-   text.querySelector('h3').textContent=current.title;
-   text.querySelector('p').textContent=current.story;
-   get('spDetail').textContent=(current.link?'Coin connection: ':'Needed: ')+current.rule;
-   const link=text.querySelector('a');
-   link.hidden=!current.link;
-   if(current.link){link.href=current.link;link.textContent='View '+current.name+' ›'}
- }
- function choose(m){
-   if(!m)return;
-   current=m;draw();
-   try{sessionStorage.setItem('storyPosition',JSON.stringify([mode,current.id]))}catch{}
- }
- function step(d){choose(visible[visible.indexOf(current)+d])}
- steps.firstElementChild.onclick=()=>step(-1);
- steps.lastElementChild.onclick=()=>step(1);
- nextEra.onclick=()=>choose(visible.find(m=>m.chapter>current.chapter));
- era.onchange=()=>choose(visible.find(m=>m.chapter===Number(era.value)));
- filters.forEach((b,i)=>b.onclick=()=>{
-   mode=i;visible=all.filter(m=>matches(m,i));
-   choose(visible.includes(current)?current:visible.find(m=>m.chapter===current.chapter)||visible.find(m=>m.id>current.id)||visible[0]);
- });
- full.onclick=()=>expand(!expanded);
- let start;
- coins.addEventListener('touchstart',e=>{start=e.touches.length===1?e.touches[0]:null},{passive:true});
- coins.addEventListener('touchcancel',()=>start=null);
- coins.addEventListener('touchend',e=>{
-   if(!start)return;
-   const end=e.changedTouches[0],dx=end.clientX-start.clientX,dy=end.clientY-start.clientY;
-   start=null;
-   if(Math.abs(dx)>36&&Math.abs(dx)>1.4*Math.abs(dy)){
-     if(e.cancelable)e.preventDefault();
-     step(dx<0?1:-1);
-   }
- },{passive:false});
- function init(){
-   if(!phone.matches){if(expanded)expand(false);return}
-   if(!all.length||root.classList.contains('ready'))return;
-   try{
-     const [saved,id]=JSON.parse(sessionStorage.getItem('storyPosition')||'[]');
-     if(all[id]&&[0,1,2].includes(saved)){
-       current=all[id];mode=matches(current,saved)?saved:0;
-     }
-   }catch{}
-   const target=options.findIndex(o=>'#'+o.dataset.id===location.hash);
-   if(target>=0){current=grouped[target][0];mode=0}
-   visible=all.filter(m=>matches(m,mode));
-   draw();root.classList.add('ready');
- }
- phone.addEventListener('change',init);
- init();
-})();
-
-});
 </script>
 {% endblock %}
