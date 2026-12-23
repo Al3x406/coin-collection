@@ -99,12 +99,13 @@ html,body{background:radial-gradient(circle at 50% -12%,rgba(139,91,37,.10),tran
 <section class="value-hero">
 <div class="kicker">Collection Overview</div>
 <h1>Collection Value</h1>
-<p>A combined view of the coins and Cabinet of Curiosities, using the estimated values stored in your collection.</p>
+<p>A combined view of coins, banknotes and the Cabinet of Curiosities, using the estimated values stored in your collection.</p>
 </section>
 
 <div class="summary-grid">
-<div class="summary-card"><span>Total Estimated Value</span><strong>${{ "{:,.2f}".format(total_estimated_value) }}</strong><small>Coins + artifacts</small></div>
+<div class="summary-card"><span>Total Estimated Value</span><strong>${{ "{:,.2f}".format(total_estimated_value) }}</strong><small>Coins + banknotes + artifacts</small></div>
 <div class="summary-card"><span>Coins</span><strong>${{ "{:,.2f}".format(coin_estimated_value) }}</strong><small>{{ total_coin_count }} physical coins</small></div>
+<div class="summary-card"><span>Banknotes</span><strong>${{ "{:,.2f}".format(banknote_estimated_value) }}</strong><small>{{ total_banknote_count }} physical banknotes</small></div>
 <div class="summary-card"><span>Cabinet</span><strong>${{ "{:,.2f}".format(artifact_estimated_value) }}</strong><small>{{ total_artifact_count }} artifacts</small></div>
 {% if is_owner %}
 <div class="summary-card"><span>Total Purchase Cost</span><strong>${{ "{:,.2f}".format(total_purchase_cost) }}</strong><small>Owner-only</small></div>
@@ -117,7 +118,7 @@ html,body{background:radial-gradient(circle at 50% -12%,rgba(139,91,37,.10),tran
 </div>
 
 {% else %}
-<div class="summary-card"><span>Collection Objects</span><strong>{{ total_coin_count + total_artifact_count }}</strong><small>Coins + artifacts</small></div>
+<div class="summary-card"><span>Collection Objects</span><strong>{{ total_coin_count + total_banknote_count + total_artifact_count }}</strong><small>Coins + banknotes + artifacts</small></div>
 {% endif %}
 </div>
 
@@ -192,7 +193,7 @@ html,body{background:radial-gradient(circle at 50% -12%,rgba(139,91,37,.10),tran
 {% endif %}
 
 {% if is_owner %}
-<div class="owner-note">Purchase cost is private and only shown in owner mode. Estimated value is based on the values you entered for each coin and artifact.</div>
+<div class="owner-note">Purchase cost is private and only shown in owner mode. Estimated value is based on the values you entered for each coin, banknote and artifact.</div>
 {% endif %}
 </div>
 {% endblock %}

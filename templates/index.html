@@ -46,42 +46,6 @@
 }
 </style>
 
-{% if is_owner %}
-<script>
-document.addEventListener("DOMContentLoaded", function () {
-    const label = Array.from(document.querySelectorAll("body *")).find(function (el) {
-        return (
-            el.children.length === 0 &&
-            (el.textContent || "").trim().toLowerCase() === "estimated collection value"
-        );
-    });
-
-    if (!label) return;
-
-    let card = label.parentElement;
-
-    while (card && card !== document.body) {
-        const txt = (card.textContent || "");
-        if (/\$[\d,]+(?:\.\d{2})?/.test(txt)) {
-            break;
-        }
-        card = card.parentElement;
-    }
-
-    if (!card || card === document.body) return;
-    if (card.querySelector(".home-value-breakdown-fixed")) return;
-
-    const breakdown = document.createElement("div");
-    breakdown.className = "home-value-breakdown-fixed";
-    breakdown.innerHTML =
-        '<span>Coins <b>${{ "{:,.2f}".format(coin_estimated_value) }}</b></span>' +
-        '<span>Cabinet <b>${{ "{:,.2f}".format(artifact_estimated_value) }}</b></span>';
-
-    card.appendChild(breakdown);
-});
-</script>
-{% endif %}
-
 
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 
@@ -490,6 +454,11 @@ body{
    title="Open Collection Value">
     <div class="hero-value-label">Estimated collection value</div>
     <div class="hero-value-number">${{ "{:,.2f}".format(estimated_value) }}</div>
+    <div class="home-value-breakdown-fixed">
+        <span>Coins <b>${{ "{:,.2f}".format(coin_estimated_value) }}</b></span>
+        <span>Banknotes <b>${{ "{:,.2f}".format(banknote_estimated_value) }}</b></span>
+        <span>Cabinet <b>${{ "{:,.2f}".format(artifact_estimated_value) }}</b></span>
+    </div>
 </a>
 {% else %}
 <div class="hero-value private-value-mask" title="For Al's Eyes Only">
@@ -561,7 +530,7 @@ body{
     <div class="map-wrap">
         <div id="dashboard-map"></div>
         <div class="map-overlay">
-            <div><span class="map-count">{{ countries_count }}</span><span class="map-copy"> countries / issuers represented</span></div>
+            <div><span class="map-count">{{ countries_count }}</span><span class="map-copy"> countries / issuers across coins and banknotes</span></div>
             <div class="map-copy">{{ collection_mint_points|length }} mapped collection mints</div>
         </div>
     </div>
