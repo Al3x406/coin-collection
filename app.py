@@ -1,3 +1,4 @@
+from collection_stats import coin_stats, collection_values, currency_issuers
 from flask import (
     Flask,
     render_template,
@@ -892,27 +893,9 @@ def home():
         .all()
     )
 
-    total_coins = sum(coin.quantity or 1 for coin in all_coins)
-
-    unique_type_keys = set()
-    for coin in all_coins:
-        if coin.numista_type_id:
-            unique_type_keys.add(("numista", coin.numista_type_id))
-        else:
-            unique_type_keys.add((
-                "local",
-                (coin.name or "").strip().lower(),
-                (coin.country or "").strip().lower(),
-                (coin.denomination or "").strip().lower()
-            ))
-    unique_types = len(unique_type_keys)
-
-    countries = {
-        coin.country.strip()
-        for coin in all_coins
-        if coin.country and coin.country.strip()
-    }
-    countries_count = len(countries)
+    all_banknotes = Banknote.query.all()
+    total_coins, unique_types = coin_stats(all_coins)
+    countries_count = len(currency_issuers(all_coins, all_banknotes))
 
     represented_mints = set()
     for coin in all_coins:
@@ -922,22 +905,7 @@ def home():
             represented_mints.add(("name", coin.mint.strip().lower()))
     mints_count = len(represented_mints)
 
-    coin_estimated_value = sum(
-        (coin.estimated_value or 0) * (coin.quantity or 1)
-        for coin in all_coins
-    )
-
-    all_artifacts_home = Artifact.query.all()
-
-    artifact_estimated_value = sum(
-        artifact.estimated_value or 0
-        for artifact in all_artifacts_home
-    )
-
-    estimated_value = (
-        coin_estimated_value
-        + artifact_estimated_value
-    )
+    values, estimated_value = collection_values(all_coins, all_banknotes, Artifact.query.all())
 
 
     collection_mint_points = []
@@ -1033,8 +1001,9 @@ def home():
         countries_count=countries_count,
         mints_count=mints_count,
         estimated_value=estimated_value,
-        coin_estimated_value=coin_estimated_value,
-        artifact_estimated_value=artifact_estimated_value,
+        coin_estimated_value=values["Coins"],
+        banknote_estimated_value=values["Banknotes"],
+        artifact_estimated_value=values["Cabinet"],
         favorite_coins=favorite_coins,
         collection_mint_points=collection_mint_points,
         oldest_coin=oldest_coin,
@@ -1626,16 +1595,7 @@ def coins():
         reverse=reverse,
     )
 
-    total_coins = sum(
-        coin.quantity or 1
-        for coin in complete_collection
-    )
-
-    countries = sorted({
-        coin.country.strip()
-        for coin in complete_collection
-        if coin.country and coin.country.strip()
-    })
+    total_coins, unique_types = coin_stats(complete_collection)
 
     year_values = set()
     for coin in complete_collection:
@@ -1654,29 +1614,9 @@ def coins():
         if coin.mint and coin.mint.strip()
     })
 
-    unique_types = set()
-
-    for coin in complete_collection:
-        if coin.numista_type_id:
-            unique_types.add(
-                ("numista", coin.numista_type_id)
-            )
-        else:
-            unique_types.add((
-                "local",
-                (coin.name or "").strip().lower(),
-                (coin.country or "").strip().lower(),
-                (coin.denomination or "").strip().lower(),
-            ))
-
-    estimated_value = sum(
-        (coin.estimated_value or 0)
-        * (coin.quantity or 1)
-        for coin in complete_collection
-    )
-
     complete_banknotes = Banknote.query.all()
-    countries = sorted(set(countries) | {n.country.strip() for n in complete_banknotes if n.country and n.country.strip()})
+    countries = currency_issuers(complete_collection, complete_banknotes)
+    _, estimated_value = collection_values(complete_collection, complete_banknotes, Artifact.query.all())
     years = sorted(set(years) | {n.year for n in complete_banknotes if n.year is not None}, reverse=True)
     all_banknotes = list(complete_banknotes)
     if search:
@@ -1737,8 +1677,8 @@ def coins():
     collection_stats = {
         "total_coins": total_coins,
         "countries": len(countries),
-        "unique_types": len(unique_types),
-        "estimated_value": estimated_value + sum((n.estimated_value or 0) * (n.quantity or 1) for n in complete_banknotes),
+        "unique_types": unique_types,
+        "estimated_value": estimated_value,
         "displayed_records": len(all_coins) + len(all_banknotes),
     }
 
@@ -1785,25 +1725,9 @@ def collection_value():
     total_coin_count = sum((coin.quantity or 1) for coin in all_coins)
     total_artifact_count = len(all_artifacts)
 
-    coin_estimated_value = sum(
-        (coin.estimated_value or 0) * (coin.quantity or 1)
-        for coin in all_coins
-    )
-    artifact_estimated_value = sum(
-        artifact.estimated_value or 0
-        for artifact in all_artifacts
-    )
-    total_estimated_value = coin_estimated_value + artifact_estimated_value
-
-    coin_purchase_cost = sum(
-        (coin.purchase_price or 0) * (coin.quantity or 1)
-        for coin in all_coins
-    )
-    artifact_purchase_cost = sum(
-        artifact.purchase_price or 0
-        for artifact in all_artifacts
-    )
-    total_purchase_cost = coin_purchase_cost + artifact_purchase_cost
+    all_banknotes = Banknote.query.all()
+    values, total_estimated_value = collection_values(all_coins, all_banknotes, all_artifacts)
+    _, total_purchase_cost = collection_values(all_coins, all_banknotes, all_artifacts, "purchase_price")
     total_gain_loss = total_estimated_value - total_purchase_cost
     gain_loss_percent = (
         (total_gain_loss / total_purchase_cost) * 100
@@ -1812,10 +1736,7 @@ def collection_value():
     )
 
     value_breakdown = []
-    for label, value in [
-        ("Coins", coin_estimated_value),
-        ("Cabinet", artifact_estimated_value),
-    ]:
+    for label, value in values.items():
         percent = (
             round(value / total_estimated_value * 100, 1)
             if total_estimated_value
@@ -1836,6 +1757,15 @@ def collection_value():
                 "kind": "Coin",
                 "detail": str(coin.year) if coin.year is not None else coin.country,
                 "value": coin.estimated_value * (coin.quantity or 1),
+            })
+
+    for note in all_banknotes:
+        if note.estimated_value is not None:
+            top_items.append({
+                "name": note.name,
+                "kind": "Banknote",
+                "detail": str(note.year) if note.year is not None else note.country,
+                "value": note.estimated_value * (note.quantity or 1),
             })
 
     for artifact in all_artifacts:
@@ -1878,8 +1808,10 @@ def collection_value():
     return render_template(
         "collection_value.html",
         total_estimated_value=total_estimated_value,
-        coin_estimated_value=coin_estimated_value,
-        artifact_estimated_value=artifact_estimated_value,
+        coin_estimated_value=values["Coins"],
+        banknote_estimated_value=values["Banknotes"],
+        total_banknote_count=sum(n.quantity or 1 for n in all_banknotes),
+        artifact_estimated_value=values["Cabinet"],
         total_purchase_cost=total_purchase_cost,
         total_gain_loss=total_gain_loss,
         gain_loss_percent=gain_loss_percent,
