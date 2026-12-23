@@ -69,26 +69,92 @@ h1 {font:bold clamp(2.2rem,7vw,3rem)/1.1 Georgia,serif;letter-spacing:-.03em;mar
 #bar select {font-size:16px}
 }
 @media(max-width:375px){ #views button {width:36px} #bar svg {width:17px} #bar button {padding:0 2px} #sortBy {width:5em} #jump {width:3.5em}}
+body {--paper:#e5e7ea;background:var(--paper)}
+main.container {padding:0 clamp(10px,2.5vw,30px) 16px!important}
+.metrics {margin:0;padding:10px 0;color:#202124;font-size:clamp(.8rem,3.6vw,1rem);align-items:center}
+.metrics>* {flex:1;white-space:nowrap}
+.metrics>*+* {border-left:1px solid #a8acb1}
+.metrics strong {display:inline;font-size:inherit}
+.lookup {background:#ffffff47;border-color:#999fa6}
+.lookup input,.lookup button,#bar button,#bar select,#periods button {background:transparent}
+.lookup input {padding:6px 0;appearance:none}
+.lookup input::placeholder {color:#51545a}
+.lookup button {min-height:38px}
+#tools {position:sticky;top:0;background:var(--paper);z-index:5}
+#bar {position:static;padding:2px 0;justify-content:flex-start;background:transparent;border-color:#b3b7bd;margin:0}
+#sortBy {width:auto;field-sizing:content;text-align:left;max-width:30vw}
+#views {margin-left:auto;border-color:#93979b}
+#views button {min-height:32px}
+#views [aria-pressed=true],#periods [aria-current=true],#periods button[aria-current=true],#eras [aria-pressed=true] {background:#18191b;color:white}
+#periods {display:flex;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid #b3b7bd;gap:4px}
+#periods button {min-height:32px;flex:none;margin:4px 0;padding:0 11px;font-weight:600;border-radius:6px;font-size:.88rem}
+.record {scroll-margin-top:94px}
+#dates {font-size:.96rem}
+#dates svg {margin-right:4px}
+#sheet {width:min(100%,580px);max-width:100%;max-height:86dvh;background:#f6f7f8;color:#17191b;border:0;border-radius:22px 22px 0 0;margin:auto auto 0;padding:0 18px max(20px,env(safe-area-inset-bottom));overscroll-behavior:contain}
+#sheet::backdrop {background:#0006}
+body:has(#sheet[open]) {overflow:hidden}
+#sheet header {position:sticky;top:0;background:#f6f7f8;padding-top:10px}
+#sheet h2 {font-size:1.35rem;font-weight:700;margin:0}
+#sheet button {background:transparent}
+#sheet header button {font-size:1.6rem;width:42px}
+#sheet small {color:#52575d;font-weight:600;padding:6px 0}
+#eras details {border-top:1px solid #c8cbd0}
+#eras summary {list-style:none;display:flex;align-items:center;min-height:46px;font-weight:600;cursor:pointer}
+#eras summary::-webkit-details-marker {display:none}
+#eras summary:before {content:"›";margin-right:12px;font-size:21px}
+#eras details[open] summary:before {transform:rotate(90deg)}
+#eras summary span {margin-left:auto}
+#eras .choices {display:grid;grid-template-columns:repeat(auto-fit,minmax(58px,1fr));gap:6px;margin:6px 0 14px}
+#eras button {font-size:.85rem;border:1px solid #b7bbc1;border-radius:6px;padding:2px;min-height:36px}
+#eras button[aria-pressed=true] {background:#18191b}
+#scrub {position:fixed;right:0;z-index:9;width:28px;height:48px;touch-action:none;cursor:ns-resize;opacity:0;pointer-events:none;transition:opacity .18s}
+#scrub.show {opacity:1;pointer-events:auto}
+#scrub:after {content:"";position:absolute;right:2px;top:4px;width:6px;height:40px;background:#444a;border-radius:8px}
+#scrub span {position:absolute;right:16px;top:9px;background:#17191bf5;color:white;white-space:nowrap;border-radius:6px;padding:4px 9px;font-size:.86rem;pointer-events:none}
+#quickAdd,.brief,.mintBrief {display:none}
+@media(max-width:991px){
+body .navbar {padding:2px 0}
+.navbar .navbar-brand {font:650 clamp(.92rem,4vw,1.1rem) system-ui;margin:0}
+.navbar .navbar-toggler {border:0;padding:4px;width:42px;height:40px}
+#quickAdd {display:block;margin-left:auto;padding:8px;color:white;text-decoration:none;font-weight:600}
+}
+@media(max-width:700px){
+.list .record {padding:6px 2px;gap:12px;border-color:#b8bdc1;contain-intrinsic-size:auto 61px}
+.list .picture {width:48px;flex-basis:48px;border:0;background:none;font-size:.7rem;overflow:visible}
+.list .picture img {width:100%;height:100%;inset:0}
+.list .flip {width:16px;height:16px;bottom:-1px;right:-2px;background:var(--paper)}
+.list .flip svg {width:15px;height:15px}
+.list .caption {min-width:0;gap:8px;min-height:48px}
+.list .caption>div {min-width:0}
+.list .caption strong,.list .amount {font:700 .94rem/1.3 system-ui}
+.list .long,.list .spec,.list .fullCountry {display:none}
+.list .brief,.list .mintBrief {display:inline}
+.list .meta,.list small {font:400 .82rem/1.3 system-ui;margin-top:2px;color:#3e444a}
+.list .caption strong,.list .meta {white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.list .amount {grid-area:auto;white-space:nowrap}
+}
 </style>
-<div class="lineup">
+<div class="lineup d-none d-lg-flex mt-3">
  <h1>Collection</h1>
  {% if is_owner %}<a class="solid" href="{{ url_for('add_coin') }}">+ Add</a>{% endif %}
 </div>
+{% if is_owner %}<a id="quickAdd" href="{{ url_for('add_coin') }}">+ Add</a>{% endif %}
 <div class="metrics">
- <div><strong>{{ "{:,}".format(collection_stats.total_coins) }}</strong>Coins</div>
- <div><strong>{{ collection_stats.countries }}</strong>Issuers</div>
- {% if is_owner %}<a href="{{ url_for('collection_value') }}"><strong>${{ "{:,.2f}".format(collection_stats.estimated_value) }}</strong>Total value</a>
- {% else %}<div><strong>{{ collection_stats.unique_types }}</strong>Coin types</div>{% endif %}
+ <div><strong>{{ "{:,}".format(collection_stats.total_coins) }}</strong> coins</div>
+ <div><strong>{{ collection_stats.countries }}</strong> issuers</div>
+ {% if is_owner %}<a href="{{ url_for('collection_value') }}"><strong>${{ "{:,.2f}".format(collection_stats.estimated_value) }}</strong><span class="visually-hidden">Total value</span></a>
+ {% else %}<div><strong>{{ collection_stats.unique_types }}</strong> types</div>{% endif %}
 </div>
 {% set filtered = country or year or mint or reference_image or currency_type != 'all' %}
 <form id="catalog" method="get" action="{{ url_for('coins') }}">
  <div class="lookup">
   <button aria-label="Search" type="submit"><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 7 7"/></svg></button>
   <input type="search" name="search" value="{{ search }}" aria-label="Search coins and banknotes by name, year, issuer or N#" placeholder="Search coins or N#" enterkeyhint="search">
+ <button id="toggle" aria-label="Filters" type="button" aria-expanded="false" aria-controls="filters"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 6h4m4 0h12M2 17h12m4 0h4"/><circle cx="8" cy="6" r="2"/><circle cx="16" cy="17" r="2"/></svg></button>
  </div>
 </form>
-<div id="bar" class="lineup">
- <button id="toggle" type="button" aria-expanded="false" aria-controls="filters"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 6h4m4 0h12M2 17h12m4 0h4"/><circle cx="8" cy="6" r="2"/><circle cx="16" cy="17" r="2"/></svg> Filters</button>
+<div id="tools"><div id="bar" class="lineup">
  <input form="catalog" type="hidden" name="order" value="{{ order }}">
  <select id="sortBy" form="catalog" name="sort" aria-label="Sort by and direction">
  {% for code,label in [('age','Year'),('alphabet','Name'),('value','Value'),('mintage','Mintage')] %}
@@ -96,12 +162,25 @@ h1 {font:bold clamp(2.2rem,7vw,3rem)/1.1 Georgia,serif;letter-spacing:-.03em;mar
  <option value="{{ code }}" data-direction="{{ direction }}" {% if sort_by==code and order==direction %}selected{% endif %}>{{ label }} {{ arrow }}</option>
  {% endfor %}{% endfor %}
  </select>
- {% if sort_by=='age' and currency_entries %}<select id="jump" aria-label="Jump to year"><option value="">Jump ▾</option></select>{% endif %}
+ {% if sort_by=='age' and currency_entries %}<button id="dates" type="button" aria-haspopup="dialog"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 2v6M17 2v6M3 11h18"/></svg>Dates</button>{% endif %}
  <div id="views">
   <button type="button" aria-label="Grid view" aria-pressed="true"><svg viewBox="0 0 20 20" fill="currentColor"><path d="M2 2h7v7H2zM11 2h7v7h-7zM2 11h7v7H2zM11 11h7v7h-7z"/></svg></button>
   <button type="button" aria-label="List view" aria-pressed="false"><svg viewBox="0 0 20 20" stroke="currentColor" stroke-width="2"><path d="M2 4h16M2 10h16M2 16h16"/></svg></button>
  </div>
 </div>
+{% if sort_by=='age' and currency_entries %}
+<div id="periods" role="navigation" aria-label="Browse periods"></div>
+{% endif %}
+</div>
+{% if sort_by=='age' and currency_entries %}
+<dialog id="sheet" aria-labelledby="sheetTitle">
+<header><div class="lineup"><h2 id="sheetTitle">Browse by date</h2><button id="closeDates" type="button" aria-label="Close dates">×</button></div>
+<small class="lineup"><span>PERIOD</span><span id="units"></span></small></header>
+<div id="eras"></div>
+<p class="small text-secondary mt-3">Counts include copies. Date ranges use the first year.</p>
+</dialog>
+<div id="scrub" aria-hidden="true"><span></span></div>
+{% endif %}
 <div id="filters" hidden>
              <select form="catalog" id="currencyType" name="type" aria-label="Currency type">
                 <option value="all" {% if currency_type == 'all' %}selected{% endif %}>All Currency</option>
@@ -167,7 +246,7 @@ h1 {font:bold clamp(2.2rem,7vw,3rem)/1.1 Georgia,serif;letter-spacing:-.03em;mar
   {% set front = url_for('static',filename=photos[0].filename) if photos else '' %}
   {% set back = url_for('static',filename=photos[1].filename) if photos|length>1 else '' %}
  {% endif %}
- <article class="record {{ kind }}" data-year="{{ date if date is not none else '' }}">
+ <article class="record {{ kind }}" data-qty="{{ item.quantity or 1 }}" data-year="{{ date if date is not none else '' }}">
   {% if front and back %}
   <button type="button" class="picture" data-other="{{ back }}" aria-label="Flip {{ item.name }}" aria-pressed="false">
    <img loading="lazy" decoding="async" alt="Front" src="{{ front }}">
@@ -177,8 +256,8 @@ h1 {font:bold clamp(2.2rem,7vw,3rem)/1.1 Georgia,serif;letter-spacing:-.03em;mar
   <a class="picture" href="{{ link }}" aria-label="Open {{ item.name }}">{% if front or back %}<img loading="lazy" decoding="async" alt="{{ item.name }}" src="{{ front or back }}">{% else %}{{ 'Add photo' if is_owner else 'No photo' }}{% endif %}</a>
   {% endif %}
   <a class="caption" href="{{ link }}" title="{{ item.name }}">
-   <div><strong><span class="short">{{ item.name.split(' - ')[0] if coin else item.name }}</span><span class="long">{{ item.name }}</span></strong>
-   <span class="meta">{{ item.date_display if coin else (date if date is not none else 'Undated') }}{% if item.country %} · {{ item.country }}{% endif %}{% if not coin %} · Banknote{% endif %}</span></div>
+   <div><strong><span class="short">{{ item.name.split(' - ')[0] if coin else item.name }}</span><span class="long">{{ item.name }}</span><span class="brief">{{ 'American Silver Eagle' if 'American Silver Eagle' in item.name else item.name.replace('¼ Dollar "Washington Quarter"', '¼ Dollar') }}</span></strong>
+   <span class="meta">{{ item.date_display if coin else (date if date is not none else 'Undated') }}{% if item.country %} · <span class="fullCountry">{{ item.country }}</span><span class="brief">{{ {'United States':'USA','United Kingdom':'UK'}.get(item.country,item.country) }}</span>{% endif %}{% if coin and item.mint %}<span class="mintBrief"> · {{ item.mint.split(',')[0].removesuffix(' Mint') }}</span>{% endif %}{% if not coin %} · Banknote{% endif %}</span></div>
    <span class="spec">{% if coin %}{{ item.mint or '' }}{% if item.mint_mark %} ({{ item.mint_mark }}){% endif %}
     {% if item.mintage %}<small>Mintage {{ "{:,}".format(item.mintage) }}</small>{% endif %}
     {% if item.material or item.condition %}<small>{{ [item.material,item.condition]|select|join(' · ') }}</small>{% endif %}
@@ -201,6 +280,7 @@ h1 {font:bold clamp(2.2rem,7vw,3rem)/1.1 Georgia,serif;letter-spacing:-.03em;mar
  menu.innerHTML='<span class="navbar-toggler-icon"></span>';
  menu.onclick=()=>menu.setAttribute('aria-expanded',String(nav.classList.toggle('expanded')));
  nav.before(menu);
+ if(get('quickAdd'))menu.before(get('quickAdd'));
  const gallery = get('gallery'), form=get('catalog');
  const [grid,list]=get('views').querySelectorAll('button');
  function layout(isList) {
@@ -209,7 +289,10 @@ h1 {font:bold clamp(2.2rem,7vw,3rem)/1.1 Georgia,serif;letter-spacing:-.03em;mar
    list.setAttribute('aria-pressed',String(isList));
    try { localStorage.setItem('coinCollectionView',isList?'table':'grid'); } catch {}
  }
- try { layout(localStorage.getItem('coinCollectionView')==='table'); } catch {}
+ try {
+   const prior=localStorage.getItem('coinCollectionView');
+   layout(prior ? prior==='table' : matchMedia('(max-width:700px)').matches);
+ } catch {layout(true)}
  grid.onclick=()=>layout(false);
  list.onclick=()=>layout(true);
  get('toggle').onclick=()=>{
@@ -222,24 +305,127 @@ h1 {font:bold clamp(2.2rem,7vw,3rem)/1.1 Georgia,serif;letter-spacing:-.03em;mar
    form.elements.order.value=event.target.selectedOptions[0].dataset.direction;
    form.requestSubmit();
  };
- const jump=get('jump');
- if(jump){
-   const targets=new Map();
-   for(const card of gallery.children){
-     const year=card.dataset.year;
-     if(year&&!targets.has(year)){
-       targets.set(year,card);
-       jump.add(new Option(Number(year)<0?Math.abs(year)+' BC':year,year));
+ const sheet=get('sheet');
+ if(sheet){
+   const cards=Array.from(gallery.children), groups=new Map(), eras=new Map();
+   const dateLabel=y=>y===null?'Undated':y<0?Math.abs(y)+' BC':String(y);
+   function period(y){
+     if(y===null)return ['Undated','Undated'];
+     if(y===0)return ['Undated','Unknown'];
+     const era=y<0?'BC':y<1000?'AD 1–999':y<1700?'1000–1699':y>=2000?'2000–Present':Math.floor(y/100)*100+'–'+(Math.floor(y/100)*100+99);
+     if(y>=1700)return [era,Math.floor(y/10)*10+'s'];
+     const start=Math.floor((Math.abs(y)-1)/100)*100;
+     return [era,(start+1)+'–'+(start+100)+(y<0?' BC':' AD')];
+   }
+   function group(map,label,card){
+     if(!map.has(label))map.set(label,{label,card,count:0,children:new Map()});
+     return map.get(label);
+   }
+   const positions=cards.map(card=>{
+     const y=card.dataset.year===''?null:Number(card.dataset.year);
+     const [eraName,label]=period(y), count=Number(card.dataset.qty)||1;
+     const era=group(eras,eraName,card), bucket=group(groups,label,card);
+     era.children.set(label,bucket);
+     era.count+=count; bucket.count+=count;
+     group(bucket.children,dateLabel(y),card).count+=count;
+     return {bucket,era,year:dateLabel(y)};
+   });
+   const strip=get('periods'), tools=get('tools'), scrub=get('scrub');
+   function button(parent,label,fn){
+     const b=document.createElement('button');
+     b.type='button';b.textContent=label;b.onclick=fn;parent.append(b);return b;
+   }
+   function go(card){
+     if(sheet.open)sheet.close();
+     card.scrollIntoView({block:'start',behavior:'instant'});
+     card.querySelector('.caption').focus({preventScroll:true});
+     requestAnimationFrame(()=>card.scrollIntoView({block:'start',behavior:'instant'}));
+   }
+   for(const bucket of groups.values()){
+     bucket.button=button(strip,bucket.label,()=>go(bucket.card));
+   }
+   const unit=gallery.querySelector('.banknote')?(gallery.querySelector('.coin')?'items':'banknotes'):'coins';
+   get('units').textContent=unit.toUpperCase();
+   let active;
+   for(const era of eras.values()){
+     const section=document.createElement('details');
+     const heading=document.createElement('summary'),total=document.createElement('span');
+     total.textContent=era.count; heading.append(era.label,total);
+     section.append(heading); get('eras').append(section);
+     era.section=section;
+     const periods=document.createElement('div'),title=document.createElement('strong'),years=document.createElement('div');
+     periods.className=years.className='choices';
+     section.append(periods,title,years);
+     function choose(bucket){
+       for(const p of era.children.values())p.control.setAttribute('aria-pressed',String(p===bucket));
+       title.textContent=bucket.label+' · '+bucket.count+' '+(bucket.count===1?unit.slice(0,-1):unit);
+       years.replaceChildren();
+       for(const year of bucket.children.values()){
+         const b=button(years,year.label,()=>go(year.card));
+         b.title=year.count+' '+(year.count===1?unit.slice(0,-1):unit);
+       }
+     }
+     for(const p of era.children.values())p.control=button(periods,p.label,()=>choose(p));
+     era.choose=choose;
+     section.ontoggle=()=>{
+       if(!section.open)return;
+       for(const other of eras.values())if(other!==era)other.section.open=false;
+       if(!years.children.length)choose(era.children.values().next().value);
+     };
+   }
+   function indexAtTop(){
+     let lo=0,hi=cards.length-1;
+     const edge=tools.getBoundingClientRect().bottom+2;
+     while(lo<hi){
+       const mid=(lo+hi)>>1;
+       if(cards[mid].getBoundingClientRect().bottom<=edge)lo=mid+1;
+       else hi=mid;
+     }
+     return lo;
+   }
+   get('dates').onclick=()=>{
+     const {era,bucket}=positions[indexAtTop()];
+     for(const e of eras.values())e.section.open=e===era;
+     era.choose(bucket);sheet.showModal();sheet.scrollTop=0;
+   };
+   get('closeDates').onclick=()=>sheet.close();
+   sheet.onclick=e=>{if(e.clientY<sheet.getBoundingClientRect().top && e.target===sheet)sheet.close()};
+   let timer,dragging=false,pending=false;
+   const top=()=>tools.offsetHeight+6;
+   const travel=()=>Math.max(1,innerHeight-top()-58);
+   const limit=()=>Math.max(1,document.documentElement.scrollHeight-innerHeight);
+   function update(show){
+     pending=false;
+     const {bucket,year}=positions[indexAtTop()];
+     if(bucket!==active){
+       active?.button.removeAttribute('aria-current');
+       active=bucket;active.button.setAttribute('aria-current','true');
+       strip.scrollLeft=active.button.offsetLeft-(strip.clientWidth-active.button.offsetWidth)/2;
+     }
+     scrub.firstElementChild.textContent=year;
+     scrub.style.top=(top()+travel()*Math.min(1,Math.max(0,scrollY/limit())))+'px';
+     if(show&&!sheet.open&&limit()>innerHeight*.3){
+       scrub.classList.add('show');
+       clearTimeout(timer);
+       if(!dragging)timer=setTimeout(()=>scrub.classList.remove('show'),1200);
      }
    }
-   jump.onchange=()=>{
-     const target=targets.get(jump.value);
-     jump.selectedIndex=0;
-     if(target){
-       target.scrollIntoView({block:'start'});
-       target.querySelector('.caption').focus({preventScroll:true});
-     }
+   window.addEventListener('scroll',()=>{
+     if(!pending){pending=true;requestAnimationFrame(()=>update(true))}
+   },{passive:true});
+   window.addEventListener('resize',()=>update(false));
+   new ResizeObserver(()=>update(false)).observe(gallery);
+   let grip;
+   scrub.onpointerdown=e=>{
+     dragging=true;grip=e.clientY-scrub.getBoundingClientRect().top;
+     scrub.setPointerCapture(e.pointerId);clearTimeout(timer);
    };
+   scrub.onpointermove=e=>{
+     if(!dragging)return;
+     window.scrollTo({top:limit()*Math.max(0,Math.min(1,(e.clientY-grip-top())/travel())),behavior:'instant'});
+   };
+   scrub.onlostpointercapture=()=>{dragging=false;update(true)};
+   update(false);
  }
  gallery.addEventListener('click',event=>{
    const button=event.target.closest('button.picture');
