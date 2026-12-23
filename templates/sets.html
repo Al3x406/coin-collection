@@ -439,6 +439,12 @@ body{
  #mobileSets .set-tile{display:flex;flex-direction:column;justify-content:flex-end;border:var(--edge);border-radius:11px;
    min-height:clamp(105px,32vw,165px);margin:0 0 7px;padding:32px 11px 9px;
    background:linear-gradient(transparent 20%,#05050620 43%,#050506eb 92%),var(--art,linear-gradient(135deg,#59432c,#16191c)) center 48%/cover}
+ #mobileSets #storyTile{min-height:clamp(137px,42vw,215px);padding:20px 12px 12px;
+   border-color:#f0c56a;background:linear-gradient(transparent 20%,#06060538 40%,#050505f5 96%),
+   url("{{ url_for('static',filename='human_story_art/Banner_timeline.jpg') }}") center/cover}
+ #storyTile .set-line strong{font:600 clamp(19px,5.5vw,25px) Georgia,serif;color:#ffda8c}
+ #storyTile .story-sub{font-size:12px;margin:4px 0 2px;text-shadow:0 1px 3px #000}
+ #storyGaps li small{display:block;color:#cbc7bd;margin-top:4px}
  #mobileSets .set-tile.custom{min-height:74px;padding-top:14px}
  #mobileSets .set-line{font-weight:650;text-shadow:0 1px 4px #000;overflow-wrap:anywhere}
  #mobileSets .set-line small{font-size:13px;white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -481,6 +487,11 @@ body{
   {% endfor %}
  </div>
  <a class="set-link" href="#missing-coins"><svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M1 3l2 2 3-4M1 10l2 2 3-4M1 17l2 2 3-4M9 3h10M9 10h10M9 17h10"/></svg>Missing coins</a>
+ <a id="storyTile" class="set-tile" href="{{ url_for('human_story') }}" data-status="pending" data-progress="{{ url_for('human_story',view='set-progress') }}">
+  <div class="set-line"><strong>The Human Story</strong><small aria-live="polite">…</small></div>
+  <div class="story-sub">8 eras · From the first coins to the modern world</div>
+  <div class="track"><span style="width:0"></span></div>
+ </a>
  {% for row in rows %}
  {% set s,p=row.s,row.p %}
  {% set tracked=s.ww2_slots or s.requirements %}
@@ -492,7 +503,7 @@ body{
  </a>
  {% endfor %}
  <p id="filterEmpty" hidden role="status"></p>
- <div class="extras"><a href="{{ url_for('human_story') }}">The Human Story ›</a>{% if is_owner %}<a href="{{ url_for('preset_sets') }}">Browse presets ›</a>{% endif %}</div>
+ <div class="extras">{% if is_owner %}<a href="{{ url_for('preset_sets') }}">Browse presets ›</a>{% endif %}</div>
 </div>
 <div id="wantList" hidden>
  <a href="#sets" class="set-link">Back to sets</a>
@@ -500,6 +511,8 @@ body{
  <p>Unfilled slots by set. One coin may fit several sets.</p>
  <input type="search" placeholder="Search by set, country or year" aria-label="Search missing coins">
  <p role="status" id="wantCount"></p>
+ <p id="storyWait" role="status">Checking The Human Story…</p>
+ <details id="storyGaps" hidden><summary>The Human Story <span></span></summary><ul></ul></details>
  {% for row in rows if row.p.missing %}
  <details>
   <summary>{{ row.title }} <span>{{ row.p.missing|length }}</span></summary>
@@ -515,7 +528,9 @@ body{
  const index=root.querySelector('#setIndex'),want=root.querySelector('#wantList');
  const filters=index.querySelectorAll('[data-filter]'),tiles=index.querySelectorAll('[data-status]');
  const empty=index.querySelector('#filterEmpty'),search=want.querySelector('input');
+ let currentFilter='all';
  function apply(key){
+   currentFilter=key;
    let count=0;
    filters.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.filter===key)));
    tiles.forEach(tile=>{
@@ -546,8 +561,38 @@ body{
    want.querySelector('#wantCount').textContent=total?total+' missing '+(total===1?'slot':'slots'):terms[0]?'No matches.':'No unfilled slots.';
  }
  search.oninput=find;
+ const story=index.querySelector('#storyTile');
+ let loading=false;
+ async function loadStory(){
+   if(loading||story.dataset.status!=='pending')return;
+   loading=true;
+   const counter=story.querySelector('small'),notice=want.querySelector('#storyWait');
+   try{
+     const response=await fetch(story.dataset.progress,{cache:'no-store'});
+     if(!response.ok)throw new Error('Progress unavailable');
+     const {completed,total,missing}=await response.json();
+     const list=want.querySelector('#storyGaps ul'),fragment=document.createDocumentFragment();
+     for(const slot of missing){
+       const item=document.createElement('li'),extra=document.createElement('small');
+       item.textContent=slot.title+' · '+slot.dates;
+       extra.textContent=[slot.era,slot.rule].filter(Boolean).join(' · ');
+       item.append(extra);fragment.append(item);
+     }
+     list.replaceChildren(fragment);
+     counter.textContent=completed+' / '+total;
+     story.querySelector('.track span').style.width=(total?100*completed/total:0)+'%';
+     story.dataset.status=total&&completed===total?'done':'active';
+     notice.hidden=true;
+     apply(currentFilter);
+     if(!want.hidden)find();
+   }catch{
+     counter.textContent='Open ›';
+     notice.textContent='The Human Story is unavailable. Refresh to retry.';
+   }finally{loading=false}
+ }
  function show(){
    if(!phone.matches)return;
+   loadStory();
    index.hidden=location.hash==='#missing-coins';
    want.hidden=!index.hidden;
    if(index.hidden)find();
