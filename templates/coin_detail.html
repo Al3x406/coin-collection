@@ -1403,7 +1403,12 @@ document.addEventListener("DOMContentLoaded", function () {
  #coinPhone .cp-switch button+button{border-left:1px solid #51545a}
  #coinPhone .cp-switch [aria-pressed=true]{background:#28292c;color:white;font-weight:650}
  #coinPhone #cpSides{width:65%;margin:8px auto 0}
- #coinPhone #cpPair{margin:10px 0 0;align-items:start}
+ #coinPhone #cpPair{margin:10px 0 0;align-items:start;background:#17191d;color:#f5f6f8;
+    padding:9px 10px 8px;border-radius:12px;gap:10px}
+ #coinPhone #cpPair button:disabled{opacity:.78}
+ #coinPhone #cpPair button:focus-visible{outline:2px solid white;outline-offset:2px}
+ #coinPhone #cpPair .cp-label{padding-top:6px}
+ #coinPhone #cpPair .cp-frame{font-size:13px;color:#e4e6eb}
  #coinPhone .cp-half{flex:1;min-width:0;touch-action:pan-y}
  #coinPhone .cp-frame{width:100%;aspect-ratio:1;display:grid;place-items:center;overflow:hidden;position:relative}
  #coinPhone .cp-frame img{pointer-events:auto;position:absolute;inset:0;width:100%;height:100%;object-fit:contain;user-select:none;-webkit-touch-callout:none}
@@ -1540,7 +1545,7 @@ window.addEventListener('DOMContentLoaded', () => {
      const img=e.target.closest('button')?.querySelector('img');
      if(img&&surface===pair){
        const frame=full.firstElementChild,copy=img.cloneNode();
-       copy.style.transform='';frame.replaceChildren(copy);zoom(frame,false);full.showModal();
+       copy.style.transform='';copy.style.clipPath='';frame.replaceChildren(copy);zoom(frame,false);full.showModal();
      }
    };
    surface.style.touchAction=surface===pair?'pan-y':'none';
@@ -1550,6 +1555,72 @@ window.addEventListener('DOMContentLoaded', () => {
      btn.setAttribute('aria-pressed',String(i===n));
      btn.onclick=()=>{fn(i);render()};
    });
+ }
+ // Work on a small sample only. The displayed photo retains all original pixels.
+ function detectRim(data,n){
+   const mid=n/2;
+   const pixel=(x,y)=>4*(Math.floor(y)*n+Math.floor(x));
+   const median=values=>values.sort((a,b)=>a-b)[Math.floor(values.length/2)];
+   const pad=Math.round(n*.09);
+   const samples=[pixel(pad,pad),pixel(n-pad,pad),pixel(pad,n-pad),pixel(n-pad,n-pad)];
+   const bg=[0,1,2].map(c=>median(samples.map(p=>data[p+c])));
+   if(samples.filter(p=>data[p+3]<100).length>=3)return null;
+   if(Math.min(...bg)<214&&Math.max(...bg)>50)return null;
+   // Sample inwards, ignoring isolated marks near the corners.
+   const hits=[];
+   for(let i=0;i<96;i++){
+     const angle=2*Math.PI*i/96,dx=Math.cos(angle),dy=Math.sin(angle);
+     const edge=(mid-1)/Math.max(Math.abs(dx),Math.abs(dy));
+     for(let r=edge;r>mid*.55;r--){
+       const x=mid+dx*r,y=mid+dy*r,p=pixel(x,y);
+       if(data[p+3]>190&&bg.some((v,c)=>Math.abs(data[p+c]-v)>27)){
+         hits.push([x,y]);break;
+       }
+     }
+   }
+   if(hits.length<82)return null;
+   // Refine the centre using radial offsets, then ignore background logos.
+   let cx=mid,cy=mid;
+   for(let pass=0;pass<4;pass++){
+     const radii=hits.map(([x,y])=>Math.hypot(x-cx,y-cy));
+     const r=median([...radii]);
+     let sx=0,sy=0,count=0;
+     hits.forEach(([x,y],i)=>{
+       const d=radii[i],delta=d-r;
+       if(Math.abs(delta)>mid*(pass===0 ? .15 : .06))return;
+       sx+=delta*(x-cx)/d;sy+=delta*(y-cy)/d;count++;
+     });
+     if(count<75)return null;
+     cx+=2*sx/count;cy+=2*sy/count;
+   }
+   const sorted=hits.map(([x,y])=>Math.hypot(x-cx,y-cy)).sort((a,b)=>a-b);
+   const radius=sorted[Math.floor(sorted.length*.8)]+.5;
+   if(radius-sorted[Math.floor(sorted.length*.16)]>mid*.045 ||
+      radius<mid*.59||radius>mid*1.02||Math.hypot(cx-mid,cy-mid)>mid*.2)return null;
+   return {cx,cy,radius};
+ }
+ const masks=new WeakMap();
+ function maskPhoto(img,source){
+   if(!masks.has(source)){
+     const ratio=img.naturalWidth/img.naturalHeight;
+     let mask='';
+     if(ratio>.85&&ratio<1.18){
+       const canvas=document.createElement('canvas'),n=240;
+       canvas.width=canvas.height=n;
+       const ctx=canvas.getContext('2d');
+       const w=n*Math.min(1,ratio),h=n*Math.min(1,1/ratio);
+       try{
+         ctx.drawImage(img,(n-w)/2,(n-h)/2,w,h);
+         const rim=detectRim(ctx.getImageData(0,0,n,n).data,n);
+         if(rim)mask='circle('+100*rim.radius/n+'% at '+100*rim.cx/n+'% '+100*rim.cy/n+'%)';
+       }catch{
+         // External image hosts can allow display while blocking pixel access.
+         if(Math.abs(1-ratio)<.08)mask='circle('+50*Math.min(ratio,1/ratio)+'% at center)';
+       }
+     }
+     masks.set(source,mask);
+   }
+   img.style.clipPath=masks.get(source);
  }
  function render(){
    pair.replaceChildren();
@@ -1571,6 +1642,7 @@ window.addEventListener('DOMContentLoaded', () => {
      if(!source){missing();continue}
      const img=new Image();
      img.alt=sources[type]+' · '+sides[index];
+     img.onload=()=>maskPhoto(img,source);
      img.onerror=missing;img.src=source.src;
      frame.append(img);caption.textContent=label+'  ⤢';
      if(type===1)rights.push(credits[index].filter(Boolean).join(' · '));
