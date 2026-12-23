@@ -1117,7 +1117,50 @@ body{
     "Russia","China","Japan","Siam","Australia","New Zealand"
 ] %}
 
-<div class="ww1-map-shell">
+<style>
+.ww-phone{display:none}
+@media(max-width:700px) and (pointer:coarse){
+ body main.container.py-4:has(.ww-phone){padding:0 10px 20px!important;max-width:none}
+ .ww1-country-index.ww1-continent-index{display:none!important}
+ .ww-phone{display:block;color:#f9fafb;--gold:#f1ca79;font:15px/1.4 system-ui}
+ .ww-phone header{background:linear-gradient(transparent 15%,#080806f5 96%),url("{{ url_for('static',filename='featured_collection_backgrounds/ww1.png') }}") center/cover;padding:18vw 14px 14px;margin:0 -10px}
+ .ww-phone h1{color:var(--gold);font:700 27px Georgia,serif;margin:0 0 5px;text-shadow:0 2px 5px black}
+ .ww-phone h1 small{font:500 15px system-ui;color:white}
+ .ww-phone progress{display:block;appearance:none;width:100%;height:4px;margin-top:9px;border:none;border-radius:4px;background:#414143;overflow:hidden;accent-color:var(--gold)}
+ .ww-phone progress::-webkit-progress-bar{background:#414143}
+ .ww-phone progress::-webkit-progress-value{background:var(--gold)}
+ .ww-phone summary,.ww-phone #atlasToggle{list-style:none;display:flex;align-items:center;gap:10px;cursor:pointer;width:100%;min-height:54px;padding:10px 14px;font:600 17px Georgia,serif}
+ .ww-phone summary::-webkit-details-marker{display:none}
+ .ww-phone summary:after,.ww-phone #atlasToggle:after{content:'';width:9px;height:9px;border:solid var(--gold);border-width:0 2px 2px 0;transform:rotate(45deg);margin:-4px 2px 0 4px}
+ .ww-phone details[open]>summary:after,.ww-phone #atlasToggle[aria-expanded=true]:after{transform:rotate(225deg);margin-top:4px}
+ .ww-phone details,.ww-phone #atlasToggle{background:#141719;border:1px solid #474339;border-radius:11px;margin:0 0 8px}
+ .ww-phone #atlasToggle{background:transparent;color:var(--gold);font:600 15px system-ui;min-height:46px;justify-content:space-between;border-color:#907341}
+ .ww-phone summary span{margin-left:auto;color:var(--gold);font:600 14px system-ui}
+ .ww-phone article{border-top:1px solid #35383b;padding:0 8px 9px}
+ .ww-phone .ww1-country-open{padding:0 4px;width:100%;min-height:44px;color:white;background:none;border:0;text-align:left;font:600 15px system-ui}
+ .ww-phone .ww1-country-open small{margin-left:auto;color:#ccc;font:14px system-ui}
+ .ww-years{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+ .ww-phone .ww-years>*{margin:0;display:grid;justify-items:center;gap:5px;font:500 13px system-ui;color:#ccc;text-decoration:none;border:0;background:none;padding:0}
+ .ww-years i{display:grid;place-items:center;width:min(13vw,60px);height:min(13vw,60px);aspect-ratio:1;border-radius:50%;border:1.5px dashed #cfb67d;background:#090c0e;color:#cfb67d;font:18px system-ui}
+ .ww-phone .ww-years a{color:var(--gold)}
+ .ww-years a i{border:2px solid var(--gold);overflow:hidden}
+ .ww-years img{width:100%;height:100%;min-height:0;object-fit:contain}
+ #wwAtlas{display:none;width:100%;margin:0 0 10px;overflow:auto;max-height:55dvh;border-radius:10px}
+ .ww-phone:has(#atlasToggle[aria-expanded=true])+#wwAtlas{display:block}
+ #wwAtlas .ww1-map-stage{width:1180px}
+ #ww1Drawer{height:100dvh;padding-bottom:env(safe-area-inset-bottom)}
+ #ww1Drawer .drawer-assign{min-height:44px;font-size:14px}
+}
+</style>
+<div class="ww-phone">
+ <header>
+  <h1>World War I <small>1914–1918</small></h1>
+  {{ completed }} of {{ total }} year slots collected
+  <progress aria-label="World War I collection progress" value="{{ completed }}" max="{{ total or 1 }}"></progress>
+ </header>
+ <button id="atlasToggle" type="button" aria-expanded="false" aria-controls="wwAtlas">Interactive map</button>
+</div>
+<div class="ww1-map-shell" id="wwAtlas">
     <div class="ww1-map-stage" id="ww1MapStage">
         <div class="ww1-summary">{{ completed }} / {{ total }} YEAR SLOTS COLLECTED</div>
 
@@ -1156,16 +1199,6 @@ body{
 </div>
 
 
-<!-- WW1 COUNTRY COIN INDEX -->
-<section class="ww1-country-index ww1-continent-index">
-    <div class="ww1-index-head">
-        <div class="ww1-index-kicker">World War I · 1914–1918</div>
-        <h2 class="ww1-index-title">Coin Collection by Continent</h2>
-        <p class="ww1-index-sub">
-            Browse each country and its five yearly slots from 1914 through 1918.
-        </p>
-    </div>
-
     {% set continent_groups = [
         ("Europe", [
             "United Kingdom","France","Belgium","Portugal","Germany",
@@ -1188,6 +1221,55 @@ body{
             "Australia","New Zealand"
         ])
     ] %}
+
+<div class="ww-phone">
+ {% for continent,countries in continent_groups %}
+ {% set score=namespace(done=0) %}
+ {% for country in countries %}
+  {% for year in range(1914,1919) %}
+   {% set item=lookup.get(country ~ " · " ~ year) %}
+   {% if item and item.coin %}{% set score.done=score.done+1 %}{% endif %}
+  {% endfor %}
+ {% endfor %}
+ <details>
+  <summary>{{ continent }} <span>{{ score.done }} / {{ countries|length * 5 }}</span></summary>
+  {% for country in countries %}
+  <article>
+   <button class="ww1-country-open" type="button" data-country="{{ country }}">
+    <span class="ww1-css-flag" aria-hidden="true"></span>{{ country }}<small>Details ›</small>
+   </button>
+   <div class="ww-years">
+   {% for year in range(1914,1919) %}
+    {% set item=lookup.get(country ~ " · " ~ year) %}
+    {% set label=country ~ " · " ~ year %}
+    {% if item and item.coin %}
+     {% set coin=item.coin %}
+     {% set personal=coin.personal_obverse_image or coin.personal_reverse_image %}
+     {% set photo=url_for('static',filename='uploads/coins/' ~ personal) if personal else stock_image(coin)|trim %}
+     <a href="{{ url_for('coin_detail',coin_id=coin.id) }}" aria-label="{{ label }} · Owned · {{ coin.name }}">
+      <i>{% if photo %}<img loading="lazy" src="{{ photo }}" alt="">{% else %}✓{% endif %}</i>{{ year }}
+     </a>
+    {% elif is_owner and item %}
+     <button type="button" class="ww1-assign-btn" data-slot-id="{{ item.requirement.id }}" data-slot-label="{{ label }}" data-coin-id="" aria-label="{{ label }} · Missing · Assign a coin"><i>+</i>{{ year }}</button>
+    {% else %}
+     <span><i aria-hidden="true"></i>{{ year }}<span class="visually-hidden">Missing</span></span>
+    {% endif %}
+   {% endfor %}
+   </div>
+  </article>
+  {% endfor %}
+ </details>
+ {% endfor %}
+</div>
+<!-- WW1 COUNTRY COIN INDEX -->
+<section class="ww1-country-index ww1-continent-index">
+    <div class="ww1-index-head">
+        <div class="ww1-index-kicker">World War I · 1914–1918</div>
+        <h2 class="ww1-index-title">Coin Collection by Continent</h2>
+        <p class="ww1-index-sub">
+            Browse each country and its five yearly slots from 1914 through 1918.
+        </p>
+    </div>
 
     {% for continent, countries in continent_groups %}
         <section class="ww1-continent-section">
@@ -1378,6 +1460,15 @@ const close=()=>modal.hidden=true;document.getElementById('ww1PickerCancel').add
     const closeBtn = document.getElementById('drawerClose');
     const title = document.getElementById('drawerTitle');
     const meta = document.getElementById('drawerMeta');
+    const atlasToggle = document.getElementById('atlasToggle');
+    atlasToggle.addEventListener('click', () => {
+        const open = atlasToggle.getAttribute('aria-expanded') !== 'true';
+        atlasToggle.setAttribute('aria-expanded', String(open));
+        if (open) {
+            const atlas = document.getElementById('wwAtlas');
+            atlas.scrollLeft = (atlas.scrollWidth - atlas.clientWidth) / 2;
+        }
+    });
     const panels = Array.from(document.querySelectorAll('.country-panel'));
 
     function openCountry(country){
