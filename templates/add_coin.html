@@ -390,11 +390,11 @@ Add Currency
     width: min(78vw, 62vh);
     aspect-ratio: 1 / 1;
     transform: translate(-50%, -50%);
-    border: 4px solid rgba(255,215,90,.95);
+    border: 4px solid rgba(255,255,255,.95);
     border-radius: 50%;
     box-shadow:
         0 0 0 9999px rgba(0,0,0,.32),
-        0 0 22px rgba(255,215,90,.45);
+        0 0 22px rgba(255,255,255,.45);
     pointer-events: none;
 }
 .coin-camera-guide::before,
@@ -439,7 +439,7 @@ Add Currency
     height: 68px;
     border-radius: 50%;
     border: 5px solid white;
-    background: #d8ad58;
+    background: #ffffff;
 }
 .coin-camera-preview {
     display: none;
@@ -1027,7 +1027,7 @@ function renderExistingMatches() {
         : "Previously collected (" + existingTypeMatches.length + ")";
     const expanded = matchesPanel.querySelector("details")?.open;
     matchesPanel.innerHTML = '<details class="my-2" ' + (expanded ? 'open' : '') + '>' +
-        '<summary style="color:var(--gold)">' + escapeHtml(summary) + '</summary>' +
+        '<summary style="color:var(--ink)">' + escapeHtml(summary) + '</summary>' +
         rows + '<button type="button" class="btn btn-outline-primary" id="continueNewCoin">Continue as new coin</button>' +
         '</details>';
     matchesPanel.querySelectorAll('[data-increase-id]').forEach(button => {
