@@ -161,7 +161,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const path = location.pathname;
   const kind = path === '/add' ? 'coin' : path === '/banknotes/add' ? 'banknote' : null;
   if (!kind) return;
-  const form = document.querySelector('form[method="POST"], form[method="post"]');
+  const form = document.querySelector('main form[enctype="multipart/form-data"]');
   if (!form) return;
   const field = name => form.querySelector('[name="' + name + '"]');
   const banner = document.createElement('div');
@@ -209,9 +209,16 @@ document.addEventListener('DOMContentLoaded', () => {
       banner.append(hint); banner.hidden = false;
     } catch (error) { if (id === counter) banner.hidden = true; }
   }
-  form.addEventListener('input', check);
-  form.addEventListener('change', check);
-  const observer = new MutationObserver(() => check());
+  let pending;
+  function scheduleCheck(event) {
+    if (event && !['country','denomination','year','mint_id','mint_mark','catalog_number'].includes(event.target.name)) return;
+    ++counter;
+    clearTimeout(pending);
+    pending = setTimeout(check, 250);
+  }
+  form.addEventListener('input', scheduleCheck);
+  form.addEventListener('change', scheduleCheck);
+  const observer = new MutationObserver(() => scheduleCheck());
   for (const name of ['numista_issue_id','catalog_number']) {
     const input = field(name);
     if (input) observer.observe(input, {attributes:true,attributeFilter:['value']});
