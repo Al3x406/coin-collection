@@ -88,7 +88,7 @@ main.container {padding:0 clamp(10px,2.5vw,30px) 16px!important}
 #views [aria-pressed=true],#periods [aria-current=true],#periods button[aria-current=true],#eras [aria-pressed=true] {background:#18191b;color:white}
 #periods {display:flex;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid #b3b7bd;gap:4px}
 #periods button {min-height:32px;flex:none;margin:4px 0;padding:0 11px;font-weight:600;border-radius:6px;font-size:.88rem}
-.record {scroll-margin-top:94px}
+.record {scroll-margin-top:90px}
 #dates {font-size:.96rem}
 #dates svg {margin-right:4px}
 #sheet {width:min(100%,580px);max-width:100%;max-height:86dvh;background:#f6f7f8;color:#17191b;border:0;border-radius:22px 22px 0 0;margin:auto auto 0;padding:0 18px max(20px,env(safe-area-inset-bottom));overscroll-behavior:contain}
@@ -335,11 +335,16 @@ body .navbar {padding:2px 0}
      const b=document.createElement('button');
      b.type='button';b.textContent=label;b.onclick=fn;parent.append(b);return b;
    }
+   let jumpIndex=-1;
    function go(card){
+     jumpIndex=cards.indexOf(card);
      if(sheet.open)sheet.close();
      card.scrollIntoView({block:'start',behavior:'instant'});
      card.querySelector('.caption').focus({preventScroll:true});
-     requestAnimationFrame(()=>card.scrollIntoView({block:'start',behavior:'instant'}));
+     requestAnimationFrame(()=>{
+       card.scrollIntoView({block:'start',behavior:'instant'});
+       update(true);
+     });
    }
    for(const bucket of groups.values()){
      bucket.button=button(strip,bucket.label,()=>go(bucket.card));
@@ -375,7 +380,13 @@ body .navbar {padding:2px 0}
    }
    function indexAtTop(){
      let lo=0,hi=cards.length-1;
-     const edge=tools.getBoundingClientRect().bottom+2;
+     const edge=tools.getBoundingClientRect().bottom+14;
+     // Keep the requested year when multiple years share a grid row.
+     if(jumpIndex>=0){
+       const rect=cards[jumpIndex].getBoundingClientRect();
+       if(rect.bottom>edge && (rect.top<=edge || (rect.top<innerHeight && scrollY>=limit()-2)))return jumpIndex;
+       jumpIndex=-1;
+     }
      while(lo<hi){
        const mid=(lo+hi)>>1;
        if(cards[mid].getBoundingClientRect().bottom<=edge)lo=mid+1;
