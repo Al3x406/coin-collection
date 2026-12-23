@@ -11,12 +11,8 @@
             {% set stock_img = c.obverse_image or c.reverse_image %}
             {% set personal_img = c.personal_obverse_image or c.personal_reverse_image %}
             <div class="coin-disc{% if stock_img or personal_img %} has-coin-image{% else %} empty{% endif %}">
-                {% if stock_img %}
-                    <img src="{{ stock_img }}" alt="{{ c.name }}">
-                {% elif c.personal_obverse_image %}
-                    <img src="{{ url_for('static', filename='uploads/coins/' ~ c.personal_obverse_image) }}" alt="{{ c.name }}">
-                {% elif c.personal_reverse_image %}
-                    <img src="{{ url_for('static', filename='uploads/coins/' ~ c.personal_reverse_image) }}" alt="{{ c.name }}">
+                {% if personal_img or stock_img %}
+                    <img loading="lazy" src="{{ url_for('static',filename='uploads/coins/' ~ personal_img) if personal_img else stock_img }}" alt="{{ c.name }}">
                 {% endif %}
             </div>
             <div class="coin-label">{{ c.name }}</div>
@@ -29,7 +25,7 @@
                 {% if c.material %}{% if c.denomination %} · {% endif %}{{ c.material }}{% endif %}
                 {% if c.mint %}<br>Mint: {{ c.mint }}{% endif %}
             </div>
-            <a class="coin-owned" href="{{ url_for('coin_detail', coin_id=c.id) }}">From your collection →</a>
+            <a class="coin-owned" href="{{ url_for('coin_detail', coin_id=c.id) }}">View my coin →</a>
             {% if is_owner %}
                 <details class="hs-coin-picker">
                     <summary>{% if moment.manual %}Change chosen coin{% else %}Choose coin{% endif %}</summary>
@@ -1503,6 +1499,60 @@ body{background:var(--hs-bg);}
  <footer>Era imagery from Wikimedia Commons and NASA. Coin photos from your collection or catalogue references.</footer>
 </div>
 
+<style>
+.hs-desktop-title,.hs-filters,.hs-nav a .hs-short,.hs-message{display:none}
+.hs-nav a .hs-long{display:inline;font:inherit;color:inherit}
+@media(min-width:1001px){
+ .human-story-page{overflow:clip;--accent:#f3ca72;background:#0d1014;color:#f7f7f8}
+ .human-story-page .hs-hero{width:100%;height:min(19vw,390px);min-height:0;background:#080b0e url("{{ url_for('static',filename='human_story_art/Banner_timeline.jpg') }}") center 45%/min(100vw,2050px) auto no-repeat}
+ .hs-hero:before,.hs-hero:after,.hs-hero-inner,.hs-nav a>span:not(.hs-short),.era-preview-coins,.era-subtitle,.expand-copy,.era .c1-opening,.era .c1-scene-caption,.era .moment-no,.era .coin-label,.era .coin-about,.era .coin-date,.era .coin-side div.coin-owned,.era .c1-journey-begins,.era .c1-compass,.era .c1-story-continues{display:none}
+ .hs-desktop-title,.human-story-page .hs-nav,.human-story-page .era-summary,.human-story-page .era-expanded{width:min(100%,1800px);margin:0 auto}
+ .hs-desktop-title{display:flex;align-items:center;gap:20px;padding:12px 2.5vw;font:15px system-ui}
+ .hs-desktop-title h1{margin:0 auto 0 0;font:italic 600 clamp(26px,2.4vw,40px) Georgia,serif}
+ .hs-desktop-title progress{width:23vw;height:7px;appearance:none;accent-color:var(--accent);background:#464749;border:none;border-radius:6px;overflow:hidden}
+ .hs-desktop-title progress::-webkit-progress-bar{background:#464749}
+ .hs-desktop-title progress::-webkit-progress-value{background:var(--accent)}
+ .human-story-page .hs-nav{display:flex;align-items:center;background:#101316;border:solid #373a3e;border-width:1px 0;box-shadow:0 3px 10px #0003}
+ .hs-nav a{flex:1;white-space:nowrap;padding:14px 3px;color:#eee;font:500 clamp(13px,1.08vw,17px) system-ui;letter-spacing:0;text-transform:none;border:none}
+ .hs-nav a .hs-short{display:inline;color:inherit;font:inherit;margin:0}
+ .hs-nav a[aria-current]{box-shadow:inset 0 -3px var(--accent);color:var(--accent)}
+ .hs-filters{display:flex;margin:0 2vw;border:1px solid #777;border-radius:6px;overflow:hidden}
+ .hs-filters button{background:none;color:white;border:0;padding:7px 1vw;font:600 14px system-ui}
+ .hs-filters button[aria-pressed=true]{background:var(--accent);color:#15110b}
+ .human-story-page .era-summary{grid-template-columns:1fr auto;min-height:clamp(122px,10vw,174px);align-items:center;padding:18px 3vw}
+ .era-summary-copy{max-width:85%}
+ .era-title{font:600 clamp(26px,2.6vw,42px)/1.1 Georgia,serif}
+ .era-range,.era-meta,.era-count,.era-count strong{display:inline;margin:0;padding:0;border:0;color:white;background:none;font:15px system-ui}
+ .era-count strong:before{content:' · ';margin:0 10px}
+ .era-count strong{margin-right:5px}
+ .era-expand{background:none;border:none;font:32px/1 system-ui;color:var(--accent)}
+ .era .era-expanded{background:#101216;transition:none}
+ .era:not(.open) .era-expanded,.era .c1-moment[hidden],.era .c1-road-marker[hidden],.era .timeline[hidden]{display:none}
+ .hs-message:not([hidden]){display:block;margin:0;padding:24px 3vw;color:#efce89}
+ .era .timeline{padding:0}
+ .era .c1-road-layer{inset:0 28%}
+ .era .c1-moment{height:auto;min-height:clamp(200px,14vw,255px);padding:16px 2vw;grid-template-columns:1fr 10% 1fr;gap:0;border-bottom:1px solid #343639}
+ .era .c1-moment .c1-exhibit{height:auto;min-height:0;grid-template-columns:clamp(140px,12vw,200px) minmax(0,1fr);gap:1.65vw}
+ .era .c1-moment .c1-exhibit .coin-side{width:100%;min-width:0;max-width:none;grid-area:1/1}
+ .era .c1-moment .c1-exhibit .history-side{grid-area:1/2;text-align:left;max-width:none;display:flex;flex-direction:column;align-items:flex-start}
+ .era .history-side .dates{order:-1;color:var(--accent);font:600 16px system-ui;margin-bottom:5px}
+ .era .history-side h4{max-width:none;font:600 clamp(21px,1.72vw,32px)/1.1 Georgia,serif;color:white}
+ .era .history-side p,.era .c1-moment .history-side .story-rule{max-width:none;margin-left:0;font:clamp(14px,1vw,17px)/1.4 system-ui;color:#ececec}
+ .era .c1-moment .history-side .story-rule,.era .history-side a{color:var(--accent);margin-top:9px;font-weight:600}
+ .era .coin-side .coin-disc{margin:auto;transform:none;background:#080b0e}
+ .era .coin-side .coin-disc.has-coin-image{width:100%!important;height:auto!important;max-width:none!important;max-height:none!important}
+ .era .coin-side .coin-disc.empty{width:82%;border:2px dashed var(--accent);opacity:1}
+ .era .coin-disc.empty:after{content:"Missing";color:white;font:italic 19px Georgia,serif;letter-spacing:0}
+ .era [data-owned="yes"] .coin-disc.empty:after{content:"Owned"}
+ .era [data-owned="yes"] .coin-disc{border:1px solid var(--accent)}
+ .era .coin-side a.coin-owned,.era .hs-coin-picker{font:13px system-ui;color:var(--accent);padding:0;margin:6px auto 0;display:block}
+ .era .c1-moment .c1-scene{height:100%;min-height:0;mask-image:none;filter:brightness(.94)}
+ .era .c1-foot,.era .c1-traveler{display:none}
+ .era .coin-side:has(.has-coin-image){position:relative}
+ .era .coin-side:has(.has-coin-image):after{content:"✓";position:absolute;top:0;right:6%;background:var(--accent);color:#15110b;border-radius:50%;width:25px;line-height:25px;font-weight:700}
+ .era .c1-road-marker{width:11px;height:11px;font-size:0;background:#ffdf91;box-shadow:0 0 13px #ffc652}
+}
+</style>
 <div class="human-story-page">
 
 
@@ -1520,10 +1570,21 @@ body{background:var(--hs-bg);}
     </div>
 </section>
 
+<div class="hs-desktop-title">
+    <h1>Minted Through Time</h1>
+    <span>{{ completed }} of {{ total }} moments collected</span>
+    <progress value="{{ completed }}" max="{{ total or 1 }}" aria-label="Collection progress"></progress>
+    <span>{{ percent }}%</span>
+</div>
 <nav class="hs-nav" aria-label="Minted Through Time chapters">
 {% for era in eras %}
-    <a href="#era-{{ era.id }}"><span>{{ era.roman }}</span>{{ era.title.split('&')[0].strip() }}</a>
+    <a href="#era-{{ era.id }}"><span>{{ era.roman }}</span><span class="hs-long">{{ era.title.split('&')[0].strip() }}</span><span class="hs-short">{{ ['Origins','Faith','Exploration','Revolutions','Industry','World Wars','Cold War','Modern'][loop.index0] }}</span></a>
 {% endfor %}
+<div class="hs-filters" role="group" aria-label="Filter moments">
+    <button type="button" aria-pressed="true" data-show="all">All</button>
+    <button type="button" aria-pressed="false" data-show="yes">Owned</button>
+    <button type="button" aria-pressed="false" data-show="no">Missing</button>
+</div>
 </nav>
 
 {% for era in eras %}
@@ -1623,6 +1684,7 @@ body{background:var(--hs-bg);}
             {% set journey_scene_folder = journey_scene_folders.get(era.theme, 'chapter2_basic') %}
         {% endif %}
 
+        <p class="hs-message" hidden></p>
         <div class="timeline" data-shared-journey>
 
             <div class="c1-road-layer" aria-hidden="true">
@@ -1724,7 +1786,7 @@ body{background:var(--hs-bg);}
                     {% set scene_caption = moment.title ~ ' · ' ~ moment.dates %}
                 {% endif %}
 
-                <article class="c1-moment {% if loop.index is odd %}odd{% else %}even{% endif %}">
+                <article data-owned="{{ 'yes' if moment.coin else 'no' }}" class="c1-moment {% if loop.index is odd %}odd{% else %}even{% endif %}">
                     {% if loop.index is odd %}
                         <div class="c1-exhibit">
                             {{ coin_block(moment) }}
@@ -1787,6 +1849,50 @@ body{background:var(--hs-bg);}
         }
     }
 
+    const desktop = matchMedia('(min-width:1001px)');
+    const tabs = [...document.querySelectorAll('.hs-nav a')];
+    const filters = [...document.querySelectorAll('.hs-filters button')];
+    function highlight(){
+        if(!desktop.matches)return;
+        let active = 0;
+        eras.forEach((era,i)=>{if(era.getBoundingClientRect().top<=90)active=i});
+        tabs.forEach((tab,i)=>{
+            if(i===active)tab.setAttribute('aria-current','location');
+            else tab.removeAttribute('aria-current');
+        });
+    }
+    function filterTimeline(mode){
+        filters.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.show===mode)));
+        for(const era of eras){
+            const markers=era.querySelectorAll('[data-journey-marker]');
+            let visible=0;
+            era.querySelectorAll('.c1-moment').forEach((row,i)=>{
+                row.hidden=mode!=='all' && row.dataset.owned!==mode;
+                markers[i].hidden=row.hidden;
+                if(!row.hidden)visible++;
+            });
+            era.querySelector('.timeline').hidden=!visible;
+            const message=era.querySelector('.hs-message');
+            message.hidden=!!visible;
+            message.textContent=visible?'':mode==='yes'?'No coins collected in this chapter yet.':'All moments in this chapter are covered.';
+        }
+        window.dispatchEvent(new Event('journey-layout'));
+        highlight();
+    }
+    filters.forEach(button=>button.addEventListener('click',()=>{
+        const current=eras.find(era=>era.getBoundingClientRect().bottom>65);
+        const scrolled=current && current.getBoundingClientRect().top<60;
+        filterTimeline(button.dataset.show);
+        if(scrolled)current.scrollIntoView({block:'start'});
+    }));
+    desktop.addEventListener('change',()=>filterTimeline('all'));
+    window.addEventListener('scroll',highlight,{passive:true});
+    window.addEventListener('resize',highlight);
+    if(desktop.matches && location.hash){
+        const target=eras.find(era=>'#'+era.id===location.hash);
+        if(target)setOpen(target,true);
+    }
+    highlight();
     eras.forEach(era => {
         const summary = era.querySelector('.era-summary');
         if(!summary) return;
@@ -1909,7 +2015,7 @@ body{background:var(--hs-bg);}
         const path = svg?.querySelector('.c1-road-main');
         const layer = timeline?.querySelector('.c1-road-layer');
 
-        if(!timeline || !svg || !path || !layer) return;
+        if(!timeline || timeline.hidden || !svg || !path || !layer) return;
 
         const samples = renderedTrailSamples(path, svg);
 
@@ -1918,6 +2024,7 @@ body{background:var(--hs-bg);}
         const layerRect = layer.getBoundingClientRect();
 
         timeline.querySelectorAll('.c1-moment').forEach((moment, index) => {
+            if(moment.hidden)return;
             const scene = moment.querySelector('.c1-scene');
             const marker = layer.querySelector(
                 `[data-journey-marker="${index + 1}"]`
@@ -1930,7 +2037,7 @@ body{background:var(--hs-bg);}
             if(
                 marker &&
                 point &&
-                !era.classList.contains('era-origins')
+                (matchMedia('(min-width:1001px)').matches || !era.classList.contains('era-origins'))
             ){
                 marker.style.left = `${point.x - layerRect.left}px`;
                 marker.style.top = `${point.y - layerRect.top}px`;
@@ -1977,6 +2084,15 @@ body{background:var(--hs-bg);}
     }
 
     window.addEventListener('load', scheduleOpen);
+    window.addEventListener('journey-layout', scheduleOpen);
+    const observer=new ResizeObserver(entries=>{
+        entries.forEach(({target})=>{
+            const era=target.closest('.era');
+            if(era.classList.contains('open'))updateJourney(era);
+        });
+        window.dispatchEvent(new Event('journey-traveler'));
+    });
+    document.querySelectorAll('[data-shared-journey]').forEach(t=>observer.observe(t));
 
     let resizeTimer;
 
@@ -2438,7 +2554,7 @@ body{background:var(--hs-bg);}
   const gallery=document.createElement('details');gallery.className='mtt-gallery';
   gallery.innerHTML='<summary>View all 9 Chapter I character designs</summary><div class="mtt-gallery-grid">'+names.map(([id,label])=>'<div class="mtt-gallery-item" data-type="'+id+'">'+chapterOne(id)+'<span>'+label+'</span></div>').join('')+'</div>';
   const opening=originEra.querySelector('.c1-opening');
-  if(opening)opening.insertAdjacentElement('afterend',gallery);
+  if(opening)opening.parentElement.append(gallery);
   else originEra.querySelector('.era-expanded')?.prepend(gallery);
  }
 
@@ -2447,7 +2563,7 @@ body{background:var(--hs-bg);}
   const names=[['justinian','1 · Justinian I'],['viking','2 · Viking raider'],['charlemagne','3 · Charlemagne'],['norman','4 · Norman horseman'],['crusader','5 · Crusader knight'],['john','6 · King John'],['mongol','7 · Mongol archer'],['physician','8 · Beaked plague doctor'],['mehmed','9 · Mehmed II']];
   const gallery=document.createElement('details');gallery.className='mtt-gallery';
   gallery.innerHTML='<summary>View all 9 Chapter II character designs</summary><div class="mtt-gallery-grid">'+names.map(([id,label])=>'<div class="mtt-gallery-item" data-type="'+id+'">'+chapterTwo(id)+'<span>'+label+'</span></div>').join('')+'</div>';
-  faithEra.querySelector('.c1-opening')?.insertAdjacentElement('afterend',gallery);
+  faithEra.querySelector('.era-expanded')?.append(gallery);
  }
 
  const explorationEra=document.querySelector('.era.era-exploration');
@@ -2455,7 +2571,7 @@ body{background:var(--hs-bg);}
   const names=[['columbus','1 · Columbus · Santa María'],['dagama','2 · Vasco da Gama · São Gabriel'],['luther','3 · Martin Luther'],['cortes','4 · Hernán Cortés'],['miner','5 · Potosí silver miner'],['armada','6 · Spanish Armada galleon'],['trader','7 · East India Company merchant'],['pikeman','8 · Thirty Years’ War pikeman'],['diplomat','9 · Westphalia diplomat'],['firefighter','10 · London firefighter'],['william','11 · William III']];
   const gallery=document.createElement('details');gallery.className='mtt-gallery';
   gallery.innerHTML='<summary>View all 11 Chapter III character designs</summary><div class="mtt-gallery-grid">'+names.map(([id,label])=>'<div class="mtt-gallery-item" data-type="'+id+'">'+chapterThree(id)+'<span>'+label+'</span></div>').join('')+'</div>';
-  explorationEra.querySelector('.c1-opening')?.insertAdjacentElement('afterend',gallery);
+  explorationEra.querySelector('.era-expanded')?.append(gallery);
  }
 
  const revolutionsEra=document.querySelector('.era.era-revolutions');
@@ -2463,7 +2579,7 @@ body{background:var(--hs-bg);}
   const names=[['anne','1 · Queen Anne · Union'],['liberty','2 · American independence'],['french','3 · French revolutionary'],['haitirevolt','4 · Haitian revolutionary'],['haiti','5 · Haitian independence'],['napoleon','6 · Napoleon crowned'],['russia','7 · Napoleon’s Russian campaign'],['waterloo','8 · Waterloo officer'],['greek','9 · Greek independence'],['pedro','10 · Pedro I of Brazil'],['revolts','11 · Revolutions of 1848'],['victor','12 · Victor Emmanuel II'],['civilwar','13 · Union soldier'],['emancipation','14 · Lincoln · Emancipation'],['meiji','15 · Emperor Meiji'],['wilhelm','16 · Wilhelm I · German unity']];
   const gallery=document.createElement('details');gallery.className='mtt-gallery';
   gallery.innerHTML='<summary>View all 16 Chapter IV character designs</summary><div class="mtt-gallery-grid">'+names.map(([id,label])=>'<div class="mtt-gallery-item" data-type="'+id+'">'+chapterFour(id)+'<span>'+label+'</span></div>').join('')+'</div>';
-  revolutionsEra.querySelector('.c1-opening')?.insertAdjacentElement('afterend',gallery);
+  revolutionsEra.querySelector('.era-expanded')?.append(gallery);
  }
 
  const people=new Set(Object.keys(palette));
@@ -2577,11 +2693,13 @@ body{background:var(--hs-bg);}
    // Change at the precise center of each numbered circle as the traveler
    // reaches it. This applies to every chapter, including future chapters.
    const markers=[...s.layer.querySelectorAll('[data-journey-marker]')];
-   const crossed=markers.reduce((count,m)=>{
+   const visibleMarkers=markers.filter(m=>!m.hidden);
+   if(!visibleMarkers.length)continue;
+   const crossed=visibleMarkers.reduce((count,m)=>{
     const r=m.getBoundingClientRect();
     return count+(travelerY>=r.top+r.height/2?1:0);
    },0);
-   const index=Math.max(0,Math.min(s.types.length-1,crossed-1));
+   const index=Math.max(0,Math.min(s.types.length-1,Number(visibleMarkers[Math.max(0,crossed-1)].dataset.journeyMarker)-1));
    if(index!==s.index){
     const type=s.types[Math.max(0,index)]||'traveler';
     s.figure.innerHTML=isOrigins?chapterOne(type):isFaith?chapterTwo(type):isExploration?chapterThree(type):isRevolutions?chapterFour(type):type==='horse'?horse():type==='astronaut'?astronaut():people.has(type)?person(type):object(type);
@@ -2601,6 +2719,7 @@ body{background:var(--hs-bg);}
   }
  }
  function schedule(){if(!frame)frame=requestAnimationFrame(update)}
+ addEventListener('journey-traveler',schedule);
  addEventListener('scroll',schedule,{passive:true});
  addEventListener('resize',schedule);
  addEventListener('load',schedule);
