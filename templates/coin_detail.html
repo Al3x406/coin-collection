@@ -1499,7 +1499,7 @@ window.addEventListener('DOMContentLoaded', () => {
   {{ [coin.obverse_copyright or '',coin.obverse_license or '']|tojson }},
   {{ [coin.reverse_copyright or '',coin.reverse_license or '']|tojson }}
  ];
- let mode=2,side=0;
+ let mode=0,side=0;
  const photo=(type,index)=>original.querySelector(type===0 ?
    'img[alt="My '+sides[index].toLowerCase()+' photo"]' :
    'img[alt^="'+sides[index]+' reference image"]');
