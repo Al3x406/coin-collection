@@ -1,0 +1,108 @@
+<style>
+:root {color-scheme:dark}
+body {--gold:#e7c679;--line:#413a30;--bs-body-bg:#101112;--bs-body-color:#f6f1e7;--bs-secondary-color:#c1bbae;--bs-border-color:#534d44;--bs-tertiary-bg:#232324;background:#0e0e0f;color:#f6f1e7}
+body .navbar.bg-dark {background:#0c0c0d!important;border-bottom:1px solid #887142}
+.navbar .navbar-brand {font-weight:550;font-size:1.08rem;letter-spacing:.02em}
+.navbar .nav-link {color:#dad4c9}
+body main.container {max-width:760px;padding:22px clamp(15px,4vw,30px) 0!important}
+main .entry-row, .entry-actions {display:flex;align-items:center;justify-content:space-between;gap:10px}
+main h1,main h2,main h4,main h5 {font-family:Georgia,serif;color:#f8efd9;margin:0}
+main h1 {font-size:clamp(1.9rem,7.9vw,2.85rem);color:var(--gold);font-weight:600}
+main h2 {font-size:1.55rem;font-weight:bold}
+main h5 {font-size:1.16rem}
+main a,main .entry-link {color:var(--gold);text-decoration:none}
+main .entry-link {border:0;background:none;padding:0;min-height:44px}
+main a:hover,main .entry-link:hover {color:#ffebbb}
+main .entry-row>a,main .entry-link {display:inline-flex;align-items:center;gap:7px;font-size:.94rem;font-weight:500}
+main svg {width:21px;height:21px;flex-shrink:0;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.entry-tabs {display:flex;gap:24px;margin:12px 0 16px;border-bottom:1px solid var(--line)}
+.entry-tabs a {padding:8px 6px 11px;color:#dbd5ca}
+.entry-tabs [aria-current] {border-bottom:3px solid var(--gold);color:white;font-weight:600}
+main .card,main .list-group-item {background:#171718;color:inherit;border-color:var(--line)!important}
+main .form-control,main .form-select,main .input-group-text {color:#faf5eb;background-color:#19191a;border:1px solid #696259;border-radius:8px;min-height:44px;font-size:16px;min-width:0}
+main .form-control:focus {background-color:#1c1c1e;color:white;border-color:var(--gold);box-shadow:0 0 0 2px #e7c67933}
+main :focus-visible {outline:2px solid var(--gold);outline-offset:3px}
+main .form-control::placeholder {color:#aaa69f}
+main .btn:not(.btn-danger):not(.btn-outline-danger) {color:var(--gold);border:1px solid #aa9057;background:#131313;min-height:40px}
+main .btn:is(.btn-success,.btn-primary):not(.btn-danger):not(.btn-outline-danger),main .btn:hover:not(.btn-danger):not(.btn-outline-danger) {background:#e4c276;color:#161208;border-color:#e4c276;font-weight:600}
+main .alert {background:#24211a;color:#f7d996;border-color:#766039;padding:10px 12px;font-size:.92rem}
+main .alert-danger {color:#ffb4a6;background:#361915}
+main .text-success {color:#95d9aa!important}
+main .text-muted,main .form-text {color:#bfb9af!important}
+main .form-label {font-size:.95rem;margin-bottom:6px}
+main details {border-top:1px solid var(--line)}
+main summary {list-style:none;display:flex;align-items:center;gap:9px;padding:15px 0;font-weight:500}
+main summary::-webkit-details-marker {display:none}
+main summary::after {content:'›';color:var(--gold);margin-left:auto;font-size:22px;line-height:1}
+main details[open]>summary::after {transform:rotate(90deg)}
+main summary svg {color:var(--gold)}
+main .entry-actions {position:sticky;bottom:0;z-index:1010;background:#0e0e0f;border-top:1px solid var(--line);padding:14px 0 max(14px,env(safe-area-inset-bottom));margin-top:10px}
+main .entry-actions .btn {flex:1 1 0;min-height:48px;font-weight:600;padding:8px 3px;font-size:clamp(.84rem,3.8vw,1rem)}
+main .entry-actions .btn+button {flex:1.22}
+main .two-fields {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+main .two-fields label {min-width:0}
+main .two-fields input {margin-top:6px}
+main .search-line {display:flex;align-items:center;background:#1b1b1c;border:1px solid #6b655c;border-radius:10px}
+main .search-line input {flex:1;box-shadow:none!important;border:0;background:transparent;height:48px;padding-right:0}
+.search-line:focus-within {border-color:var(--gold)}
+.search-line button {padding:0 14px;min-width:44px;justify-content:center}
+#numistaResults .numista-search-result .btn {flex-shrink:0}
+#numistaResults .card-body {overflow-wrap:anywhere}
+#selectedNumistaCoin {border:0;background:none}
+#selectedNumistaCoin .card-body {padding:0}
+.match-eyebrow {font-size:.76rem;letter-spacing:.13em;text-transform:uppercase;font-weight:600;color:#d7ceba}
+.coin-pair {display:flex;justify-content:center;gap:10px;margin:4px 0 12px}
+.coin-pair button {width:min(48%,235px);background:none;padding:0;border:0;cursor:zoom-in}
+.coin-pair img {width:100%;aspect-ratio:1;object-fit:contain}
+#referenceZoom {padding:12px;background:#111;border:1px solid #736443;border-radius:14px;text-align:center}
+#referenceZoom::backdrop {background:#000d}
+#referenceZoom img {display:block;max-width:85vw;max-height:74vh;object-fit:contain;margin-bottom:12px}
+.entry-quantity {display:flex;border:1px solid #948263;border-radius:8px;overflow:hidden}
+.entry-quantity>* {width:42px;border:0;background:none;color:var(--gold);height:40px;font-size:21px;text-align:center}
+.entry-quantity input {appearance:textfield;color:white;border-inline:1px solid #685e4f;font-size:16px;width:52px}
+.entry-quantity input::-webkit-inner-spin-button {appearance:none}
+#coinEntry {margin-top:12px}
+.entry-date {padding:10px 0;margin-top:14px;border-top:1px solid var(--line)}
+.entry-date input {width:49%;text-align:right;color:var(--gold);background:transparent;border:none}
+#coinEntry .card {background:none;border:0;margin:0!important}
+#coinEntry .card-body {padding:0}
+#coinEntry .card-title {display:none}
+#coinEntry .mint-search-results {top:46px;background:#212122}
+#coinEntry .mint-search-result:hover {background:#403725}
+#coinEntry .mint-search-result {color:#fff}
+#coinEntry .coin-camera-launch {margin-top:10px}
+main .entry-tools {font-size:.9rem;flex-wrap:wrap;gap:5px}
+.entry-tools .entry-link,.entry-row.entry-tools>a {font-size:clamp(.8rem,3.5vw,.95rem)}
+main .entry-edit {padding:0 0 8px}
+main .entry-edit:not([open]) {border:0}
+main .entry-edit:not([open]) summary {color:var(--gold);font-size:.91rem}
+main .entry-edit summary::after {margin-left:0}
+main .entry-label {border-top:1px solid #81704c;padding:17px 0 13px}
+main input,main textarea {scroll-margin-bottom:105px}
+@media(max-width:991px){
+ .navbar .navbar-nav:not(.expanded) {display:none}
+ .navbar .navbar-nav {width:100%}
+ .navbar .container {padding-inline:16px}
+}
+</style>
+<div class="entry-row">
+ <h1>Add Currency</h1>
+ <a href="{{ url_for('screenshot_import') }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></svg>Import</a>
+</div>
+<nav class="entry-tabs" aria-label="Currency type">
+ <a href="{{ url_for('add_coin') }}" {% if request.endpoint=='add_coin' %}aria-current="page"{% endif %}>Coin</a>
+ <a href="{{ url_for('banknotes.add_note') }}" {% if request.endpoint=='banknotes.add_note' %}aria-current="page"{% endif %}>Banknote</a>
+</nav>
+<script>
+(() => {
+ const links = document.querySelector('.navbar .navbar-nav');
+ const toggle = document.createElement('button');
+ toggle.type='button';
+ toggle.className='navbar-toggler';
+ toggle.innerHTML='<span class="navbar-toggler-icon"></span>';
+ toggle.setAttribute('aria-label','Navigation');
+ toggle.setAttribute('aria-expanded','false');
+ toggle.onclick=()=>toggle.setAttribute('aria-expanded',String(links.classList.toggle('expanded')));
+ links.before(toggle);
+})();
+</script>
